@@ -74,3 +74,14 @@ test('a started rescue without a stop event is unfinished', () => {
   assert.equal(unfinished([{ type: 'start' }, { type: 'shock' }]), true);
   assert.equal(unfinished([{ type: 'start' }, { type: 'stop' }]), false);
 });
+
+test('translated text only uses <b> markup, since it is inserted as HTML', () => {
+  for (const lang of languages) {
+    for (const [key, value] of Object.entries(strings[lang])) {
+      for (const text of [value].flat()) {
+        const tags = text.match(/<[^>]*>/g) ?? [];
+        assert.ok(tags.every(tag => tag === '<b>' || tag === '</b>'), `${lang} ${key}: ${tags}`);
+      }
+    }
+  }
+});

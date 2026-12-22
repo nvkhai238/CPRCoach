@@ -84,13 +84,26 @@ function cancelBeeps() {
   sched.origin = null;
 }
 
+// A voice for the current language, or null. An English voice reading Vietnamese text is
+// unintelligible, so without a matching voice we stay silent (beeps and text still work).
+// Returns undefined while the voice list has not loaded yet.
+function voiceFor(lang) {
+  const voices = window.speechSynthesis?.getVoices() ?? [];
+  if (!voices.length) return undefined;
+  return voices.find(v => v.lang.toLowerCase().replace('_', '-').startsWith(lang)) ?? null;
+}
+window.speechSynthesis?.addEventListener?.('voiceschanged', () => renderVoiceNote());
+function renderVoiceNote() { $('voice-note').hidden = voiceFor(settings.lang) !== null; }
+
 function say(key) {
   const text = t(key);
   $('live').textContent = text;
   const synth = window.speechSynthesis;
-  if (!synth || !settings.voice) return;
+  const voice = voiceFor(settings.lang);
+  if (!synth || !settings.voice || voice === null) return;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
+  if (voice) u.voice = voice;
   u.lang = settings.lang === 'vi' ? 'vi-VN' : 'en-US';
   u.rate = 1.1;
   synth.speak(u);
@@ -502,6 +515,7 @@ function render() {
   for (const id of ['aed-arrived', 'aed-analyze']) $(id).disabled = !session.on || session.analyzing;
   for (const id of ['aed-shock', 'aed-noshock']) $(id).disabled = !session.analyzing;
   $('log-clear').disabled = session.on;
+  renderVoiceNote();
   $('triage-link').hidden = session.on;
   const pending = restorable();
   $('restore').hidden = !pending;
