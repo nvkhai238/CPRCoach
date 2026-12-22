@@ -175,5 +175,11 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   const cachedFiles = await evaluate(`navigator.serviceWorker.ready
     .then(() => caches.keys()).then(keys => caches.open(keys[0])).then(c => c.keys()).then(r => r.length)`);
   assert.ok(cachedFiles >= 14, `cached ${cachedFiles} files`);
+
+  // Printable poster renders its steps and drawings.
+  await page('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/poster.html?lang=en` });
+  await sleep(800);
+  assert.equal(await evaluate(`document.querySelectorAll('ol li').length`), 4);
+  assert.equal(await evaluate(`document.querySelectorAll('.arts svg').length`), 2);
   assert.deepEqual(errors, []);
 });

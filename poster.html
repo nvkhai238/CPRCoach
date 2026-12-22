@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPR Coach - Poster</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; background: #e9e9ec; }
+  .sheet { width: 210mm; min-height: 297mm; margin: 16px auto; padding: 14mm; background: #fff; display: flex; flex-direction: column; gap: 5mm; }
+  header { display: flex; align-items: center; gap: 6mm; border-bottom: 3mm solid #c62a30; padding-bottom: 5mm; }
+  header img { width: 26mm; height: 26mm; }
+  h1 { font-size: 34pt; line-height: 1.1; margin: 0; }
+  .sub { font-size: 18pt; margin: 2mm 0 0; color: #c62a30; font-weight: 700; }
+  ol { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: 4mm; }
+  li { counter-increment: step; display: grid; grid-template-columns: 16mm 1fr; align-items: center; gap: 5mm; font-size: 16pt; line-height: 1.3; }
+  li::before { content: counter(step); width: 16mm; height: 16mm; border-radius: 50%; background: #c62a30; color: #fff; font-weight: 800; font-size: 22pt; display: grid; place-items: center; }
+  .call { font-size: 34pt; font-weight: 900; color: #c62a30; text-align: center; margin: 0; letter-spacing: 1px; }
+  .arts { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; --skin: #f1f1f3; --line: #555; --accent: #c62a30; --pad: #fff; --ink: #111; }
+  figure { margin: 0; text-align: center; font-size: 12pt; font-weight: 700; }
+  figure svg { width: 100%; max-height: 38mm; }
+  .choke { font-size: 14pt; padding: 4mm 5mm; border: 0.6mm solid #999; border-radius: 3mm; margin: 0; }
+  footer { margin-top: auto; display: flex; gap: 6mm; align-items: center; }
+  footer img { width: 38mm; height: 38mm; }
+  footer p { font-size: 13pt; margin: 0; }
+  .url { font-weight: 700; word-break: break-all; }
+  .tools { text-align: center; margin: 12px; }
+  .tools button { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; border: 0; background: #c62a30; color: #fff; cursor: pointer; }
+  @media print { body { background: #fff; } .sheet { margin: 0; width: auto; min-height: 0; height: 272mm; padding: 0; } .tools { display: none; } }
+</style>
+</head>
+<body>
+<div class="tools"><button type="button" id="print" data-i18n="poster.print"></button></div>
+<main class="sheet">
+  <header>
+    <img src="icons/icon.svg" alt="">
+    <div>
+      <h1 data-i18n="poster.title"></h1>
+      <p class="sub" data-i18n="poster.subtitle"></p>
+    </div>
+  </header>
+  <p class="call">115</p>
+  <ol data-i18n-list="poster.steps"></ol>
+  <div class="arts">
+    <figure><div id="art-hands"></div><figcaption data-i18n="how.title"></figcaption></figure>
+    <figure><div id="art-pads"></div><figcaption data-i18n="aed.padsLabel"></figcaption></figure>
+  </div>
+  <p class="choke" data-i18n="poster.choke"></p>
+  <footer>
+    <img src="icons/qr.svg" alt="QR">
+    <p><span data-i18n="poster.scan"></span><br><span class="url">nvkhai238.github.io/CPRCoach</span></p>
+  </footer>
+</main>
+<script type="module">
+  import { translator, languages } from './src/i18n.js';
+  import { handArt, padsArt } from './src/art.js';
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('cpr.settings'))?.lang; } catch { return null; } })();
+  const lang = [new URLSearchParams(location.search).get('lang'), saved].find(l => languages.includes(l)) ?? 'vi';
+  const t = translator(lang);
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-list]')) el.innerHTML = t(el.dataset.i18nList).map(s => `<li><span>${s}</span></li>`).join('');
+  document.getElementById('art-hands').innerHTML = handArt('adult', t('how.title'));
+  document.getElementById('art-pads').innerHTML = padsArt(t('aed.padsLabel'));
+  document.getElementById('print').onclick = () => print();
+</script>
+</body>
+</html>
