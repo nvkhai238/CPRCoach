@@ -6,5 +6,8 @@
     "test": "node --test",
     "start": "python3 -m http.server 8000",
     "shots": "node tools/shoot.mjs http://localhost:8000/ shots 'wait:800,shot:home,click:#start,wait:3000,shot:running' 390x844"
-  }
+  },
+  "version": "1.0.0",
+  "description": "Guided CPR, AED and first aid web app. Works offline, Vietnamese and English.",
+  "license": "MIT"
 }
