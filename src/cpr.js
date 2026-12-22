@@ -54,7 +54,7 @@ export function createTimer(now = () => Date.now()) {
   return {
     start() { if (since === null) since = now(); },
     pause() { if (since !== null) { total += now() - since; since = null; } },
-    reset() { total = 0; since = null; },
+    reset(fromMs = 0) { total = fromMs; since = null; },
     get running() { return since !== null; },
     get elapsed() { return total + (since === null ? 0 : now() - since); }
   };

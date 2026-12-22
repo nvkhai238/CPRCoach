@@ -33,6 +33,13 @@
 <main>
   <!-- CPR -->
   <section data-view="cpr">
+    <div class="card restore" id="restore" hidden role="alert">
+      <p id="restore-text"></p>
+      <div class="row">
+        <button class="btn danger" id="restore-continue" type="button" data-i18n="restore.continue"></button>
+        <button class="btn" id="restore-end" type="button" data-i18n="restore.end"></button>
+      </div>
+    </div>
     <a class="triage-link" id="triage-link" href="#check" data-i18n="triage.open"></a>
     <p class="label" data-i18n="patient.label"></p>
     <div class="choices three" role="group" id="patients">

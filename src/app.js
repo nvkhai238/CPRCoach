@@ -3,7 +3,7 @@ import { FIRST, next, results } from './triage.js';
 import { tapRate, verdict, score } from './practice.js';
 import { locate } from './location.js';
 import { ratiosFor, pickRatio, aidTopics } from './protocols.js';
-import { createLog, summary } from './log.js';
+import { createLog, summary, unfinished, timeOfDay } from './log.js';
 import { translator, languages } from './i18n.js';
 import { handArt, padsArt, recoveryArt } from './art.js';
 
@@ -35,6 +35,7 @@ function record(type, details) {
   log.add(type, details);
   store.set('cpr.log', log.events);
   store.set('cpr.activeMs', timer.elapsed);
+  store.set('cpr.lastSeen', Date.now());
   renderLog();
 }
 
@@ -117,8 +118,22 @@ function run() {
   timer.start();
   if (!looping) { looping = true; requestAnimationFrame(tick); }
   schedule();
-  sched.id ??= setInterval(() => { schedule(); checkSwap(); }, 250);
+  sched.id ??= setInterval(() => { schedule(); checkSwap(); persistActive(); }, 250);
 }
+
+// Save compression time about once a second, so a reload can restore it.
+let savedSecond = -1;
+function persistActive() {
+  const second = Math.floor(timer.elapsed / 1000);
+  if (!session.on || second === savedSecond) return;
+  savedSecond = second;
+  store.set('cpr.activeMs', timer.elapsed);
+  store.set('cpr.lastSeen', Date.now());
+}
+
+// Only offer to continue a rescue that was active within the last hour.
+const restorable = () => !session.on && unfinished(log.events) && Date.now() - store.get('cpr.lastSeen', 0) < 3600000;
+const begin = () => (restorable() ? continueSession() : startSession());
 
 // Runs from the interval rather than the animation frame, so the reminder still plays while
 // the page is hidden.
@@ -185,6 +200,25 @@ function endSession() {
   render();
 }
 
+// A rescue interrupted by a reload or the browser being closed can carry on where it was.
+function continueSession() {
+  ensureAudio();
+  timer.reset(activeMs);
+  Object.assign(session, { on: true, analyzing: false, base: activeMs, lastBeat: null, lastPhase: null, swaps: Math.floor(activeMs / SWAP_MS) });
+  record('resume');
+  keepAwake();
+  say('say.resume');
+  run();
+  render();
+}
+$('restore-continue').onclick = continueSession;
+$('restore-end').onclick = () => {
+  record('stop');
+  store.set('cpr.activeMs', activeMs);
+  location.hash = '#more';
+  render();
+};
+
 $('start').onclick = () => (!session.on ? startSession() : timer.running ? pauseSession() : resumeSession());
 $('end').onclick = endSession;
 $('mini-btn').onclick = () => { location.hash = '#cpr'; };
@@ -240,7 +274,7 @@ const afterAnalysis = type => () => {
 };
 $('aed-shock').onclick = afterAnalysis('shock');
 $('aed-noshock').onclick = afterAnalysis('noshock');
-$('choke-cpr').onclick = () => { location.hash = '#cpr'; if (!session.on) startSession(); };
+$('choke-cpr').onclick = () => { location.hash = '#cpr'; if (!session.on) begin(); };
 
 // ---------- quick check ----------
 
@@ -257,7 +291,7 @@ $('triage-restart').onclick = () => { resetTriage(); renderTriage(); };
 $('triage-go').onclick = () => {
   const view = results[triage.result];
   location.hash = '#' + view;
-  if (view === 'cpr' && !session.on) startSession();
+  if (view === 'cpr' && !session.on) begin();
 };
 
 function renderTriage() {
@@ -469,6 +503,10 @@ function render() {
   for (const id of ['aed-shock', 'aed-noshock']) $(id).disabled = !session.analyzing;
   $('log-clear').disabled = session.on;
   $('triage-link').hidden = session.on;
+  const pending = restorable();
+  $('restore').hidden = !pending;
+  $('start').hidden = pending;
+  if (pending) $('restore-text').textContent = t('restore.text', { time: timeOfDay(log.events[0].at), active: clock(activeMs) });
   renderTriage();
   renderPractice();
   renderLog();
@@ -496,5 +534,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is optional */ });
 }
 
+// An interrupted rescue takes priority over whatever tab was open.
+if (restorable()) history.replaceState(null, '', '#cpr');
 render();
 document.documentElement.classList.add('ready');

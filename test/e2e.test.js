@@ -160,6 +160,18 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   assert.ok(rate >= 115 && rate <= 125, `practice rate ${rate}`);
   assert.equal(await text('#pad-verdict'), 'Good rhythm');
 
+  // A reload mid-rescue offers to continue with the time and log kept.
+  await sleep(1300);
+  await page('Page.reload');
+  await sleep(1000);
+  assert.ok(await visible('#restore'), 'restore prompt after reload');
+  assert.equal(await visible('#start'), false);
+  await click('#restore-continue');
+  await sleep(300);
+  assert.equal(await text('#start'), 'Dừng', '?lang=vi in the URL wins over the saved language');
+  assert.ok(await text('#time') >= '00:01', 'compression time carried over');
+  assert.ok((await evaluate(`JSON.parse(localStorage.getItem('cpr.log')).map(e => e.type).join()`)).startsWith('start,resume'));
+
   const cachedFiles = await evaluate(`navigator.serviceWorker.ready
     .then(() => caches.keys()).then(keys => caches.open(keys[0])).then(c => c.keys()).then(r => r.length)`);
   assert.ok(cachedFiles >= 14, `cached ${cachedFiles} files`);

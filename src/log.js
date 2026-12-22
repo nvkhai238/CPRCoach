@@ -40,3 +40,6 @@ export function summary(events, { t, activeMs, clock }) {
   lines.push(t('log.generated'));
   return lines.join('\n');
 }
+
+/** A rescue that was started but never ended (the page was closed or reloaded mid-CPR). */
+export const unfinished = events => events[0]?.type === 'start' && !events.some(e => e.type === 'stop');

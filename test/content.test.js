@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { strings, translator, languages } from '../src/i18n.js';
 import { patients, ratiosFor, pickRatio } from '../src/protocols.js';
-import { createLog, summary } from '../src/log.js';
+import { createLog, summary, unfinished } from '../src/log.js';
 import { clock } from '../src/cpr.js';
 
 test('every language has every key, with the same list lengths and placeholders', () => {
@@ -67,4 +67,10 @@ test('every first aid topic has a title and steps in every language', async () =
       assert.ok(strings[lang][`aid.${id}.steps`]?.length >= 3, `${lang} aid.${id}.steps`);
     }
   }
+});
+
+test('a started rescue without a stop event is unfinished', () => {
+  assert.equal(unfinished([]), false);
+  assert.equal(unfinished([{ type: 'start' }, { type: 'shock' }]), true);
+  assert.equal(unfinished([{ type: 'start' }, { type: 'stop' }]), false);
 });

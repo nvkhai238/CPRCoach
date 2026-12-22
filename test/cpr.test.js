@@ -65,6 +65,8 @@ test('timer excludes paused time (AED analysis)', () => {
   assert.equal(timer.elapsed, 1500, 'start while running is a no-op');
   timer.reset();
   assert.equal(timer.elapsed, 0);
+  timer.reset(5000);
+  assert.equal(timer.elapsed, 5000, 'resume a restored session from its saved time');
 });
 
 test('scheduled cues line up with phaseAt and do not repeat across windows', async () => {
