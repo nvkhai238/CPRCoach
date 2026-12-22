@@ -222,7 +222,7 @@ export const strings = {
     'about.text': 'CPR Coach miễn phí, mã nguồn mở, chạy không cần mạng sau lần mở đầu, không thu thập dữ liệu. Nội dung theo khuyến cáo của Hội Tim mạch Hoa Kỳ (AHA 2020) và Hội đồng Hồi sức châu Âu (ERC 2021) dành cho người không chuyên.',
     'about.disclaimer': 'Ứng dụng hỗ trợ, không thay thế khóa học sơ cấp cứu và không thay thế nhân viên y tế. Hãy học CPR có người hướng dẫn.',
     'about.sources': 'Nguồn tham khảo',
-    'about.install': 'Cài lên màn hình chính để mở nhanh và dùng khi không có mạng.',
+    'about.install': 'Cài lên màn hình chính để mở nhanh và dùng khi không có mạng. Trên iPhone: mở bằng Safari, bấm nút Chia sẻ rồi chọn <b>Thêm vào MH chính</b>.',
     'about.share': 'Chia sẻ ứng dụng', 'about.shareText': 'CPR Coach: hướng dẫn ép tim, dùng AED và sơ cứu, chạy cả khi không có mạng. Cài sẵn trước khi cần:',
     'install.button': 'Cài ứng dụng',
     'offline.ready': 'Đã sẵn sàng dùng khi không có mạng'
@@ -447,7 +447,7 @@ export const strings = {
     'about.text': 'CPR Coach is free, open source, works offline after the first visit and collects no data. Content follows American Heart Association (AHA 2020) and European Resuscitation Council (ERC 2021) guidance for lay rescuers.',
     'about.disclaimer': 'This app is an aid. It does not replace a first aid course or medical professionals. Take a hands-on CPR course.',
     'about.sources': 'Sources',
-    'about.install': 'Add it to your home screen to open it fast and use it offline.',
+    'about.install': 'Add it to your home screen to open it fast and use it offline. On iPhone: open it in Safari, tap Share, then <b>Add to Home Screen</b>.',
     'about.share': 'Share this app', 'about.shareText': 'CPR Coach: guided CPR, AED and first aid, works offline. Install it before you need it:',
     'install.button': 'Install app',
     'offline.ready': 'Ready to use offline'
