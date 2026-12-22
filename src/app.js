@@ -1,4 +1,4 @@
-import { phaseAt, clock, clampRate, createTimer, beatMs, DEFAULT_RATE, SWAP_MS } from './cpr.js';
+import { phaseAt, cues, clock, clampRate, createTimer, beatMs, DEFAULT_RATE, SWAP_MS } from './cpr.js';
 import { FIRST, next, results } from './triage.js';
 import { tapRate, verdict, score } from './practice.js';
 import { locate } from './location.js';
@@ -40,15 +40,47 @@ function record(type, details) {
 
 // ---------- output: sound, voice, vibration ----------
 
-function beep(freq = 880, length = 0.06) {
-  if (!audio || !settings.sound) return;
-  const at = audio.currentTime, osc = audio.createOscillator(), gain = audio.createGain();
+function beep(freq = 880, length = 0.06, at = audio?.currentTime) {
+  if (!audio || !settings.sound) return null;
+  const osc = audio.createOscillator(), gain = audio.createGain();
   osc.frequency.value = freq;
   gain.gain.setValueAtTime(0.35, at);
   gain.gain.exponentialRampToValueAtTime(0.001, at + length);
   osc.connect(gain).connect(audio.destination);
   osc.start(at);
   osc.stop(at + length);
+  return osc;
+}
+
+// Beeps are scheduled up to 1.5 s ahead on the audio clock rather than fired per frame:
+// the rhythm stays exact, and keeps going while the page is hidden (for example during the
+// 115 call), where animation frames stop but audible pages keep their timers.
+const AHEAD_MS = 1500;
+const sched = { until: 0, nodes: new Set(), id: null, origin: null };
+const toneFor = { beat: [880, 0.06], accent: [1175, 0.06], breathe: [523, 0.25] };
+
+function schedule() {
+  // Wait until the audio clock runs (it starts a moment after the tap) so the anchor is right.
+  if (!audio || audio.state !== 'running' || !audio.currentTime || !settings.sound || !session.on || !timer.running) return;
+  const now = timer.elapsed - session.base, horizon = now + AHEAD_MS;
+  // Audio time of count 0. Anchored once so beeps stay evenly spaced; re-anchored only if
+  // the audio and page clocks drift apart by more than 50 ms.
+  const origin = audio.currentTime - now / 1000;
+  if (sched.origin === null || Math.abs(origin - sched.origin) > 0.05) sched.origin = origin;
+  for (const cue of cues(Math.max(sched.until, now), horizon, opts())) {
+    const osc = beep(...toneFor[cue.kind], Math.max(audio.currentTime, sched.origin + cue.at / 1000));
+    if (!osc) continue;
+    sched.nodes.add(osc);
+    osc.onended = () => sched.nodes.delete(osc);
+  }
+  sched.until = horizon;
+}
+
+function cancelBeeps() {
+  for (const osc of sched.nodes) { try { osc.stop(); } catch { /* already stopped */ } }
+  sched.nodes.clear();
+  sched.until = 0;
+  sched.origin = null;
 }
 
 function say(key) {
@@ -77,13 +109,15 @@ document.addEventListener('visibilitychange', () => {
 const opts = () => ({ ratio: settings.ratio, rate: settings.rate });
 // Restart the count from 1 (after a ratio or rate change, or after AED analysis) without
 // touching total compression time or the 2-minute swap timer.
-const rebase = () => { session.base = timer.elapsed; session.lastBeat = null; session.lastPhase = null; };
+const rebase = () => { cancelBeeps(); session.base = timer.elapsed; session.lastBeat = null; session.lastPhase = null; schedule(); };
 
 // Only one animation loop may run, or a quick pause/resume would double every beep.
 let looping = false;
 function run() {
   timer.start();
   if (!looping) { looping = true; requestAnimationFrame(tick); }
+  schedule();
+  sched.id ??= setInterval(schedule, 250);
 }
 
 // Audio can only start from a user gesture, so every entry point calls this first.
@@ -107,6 +141,7 @@ function startSession() {
 
 function pauseSession() {
   timer.pause();
+  cancelBeeps();
   record('pause');
   window.speechSynthesis?.cancel();
   render();
@@ -125,6 +160,9 @@ function resumeSession() {
 function endSession() {
   if (!confirm(t('cpr.endConfirm'))) return;
   timer.pause();
+  cancelBeeps();
+  clearInterval(sched.id);
+  sched.id = null;
   record('stop');
   activeMs = timer.elapsed;
   Object.assign(session, { on: false, analyzing: false });
@@ -148,8 +186,6 @@ function tick() {
   if (p.phase === 'compress') {
     if (p.beat !== session.lastBeat) {
       session.lastBeat = p.beat;
-      // Accent the first compression of each set so rescuers can keep count.
-      beep(p.count === 1 && settings.ratio ? 1175 : 880);
       buzz(40);
       ring.classList.remove('pulse');
       void ring.offsetWidth;
@@ -159,7 +195,7 @@ function tick() {
     $('cue').textContent = settings.ratio ? t('cpr.pushDepth', { depth: t('depth.' + settings.patient) }) : t('cpr.push');
     ring.classList.remove('breathe');
   } else {
-    if (session.lastPhase !== 'breathe') { say('say.breathe'); beep(523, 0.25); buzz([120, 80, 120]); }
+    if (session.lastPhase !== 'breathe') { say('say.breathe'); buzz([120, 80, 120]); }
     $('count').textContent = String(p.breathLeft);
     $('cue').textContent = t('cpr.breathe');
     ring.classList.add('breathe');
@@ -182,6 +218,7 @@ function tick() {
 $('aed-arrived').onclick = () => { record('aed'); toast(t('aed.arrived')); };
 $('aed-analyze').onclick = () => {
   timer.pause();
+  cancelBeeps();
   session.analyzing = true;
   record('analyze');
   say('say.analyze');
@@ -288,7 +325,11 @@ $('rate').oninput = e => {
   render();
 };
 for (const name of ['sound', 'voice', 'vibrate']) {
-  $('opt-' + name).onchange = e => { settings[name] = e.target.checked; saveSettings(); };
+  $('opt-' + name).onchange = e => {
+    settings[name] = e.target.checked;
+    saveSettings();
+    if (name === 'sound') { cancelBeeps(); schedule(); }
+  };
 }
 $('lang').onclick = () => {
   settings.lang = settings.lang === 'vi' ? 'en' : 'vi';

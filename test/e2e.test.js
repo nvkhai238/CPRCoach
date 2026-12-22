@@ -71,6 +71,10 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   const click = sel => evaluate(`window.confirm = () => true; document.querySelector(${JSON.stringify(sel)}).click()`);
   const visible = sel => evaluate(`!document.querySelector(${JSON.stringify(sel)}).closest('[hidden]')`);
 
+  // Record when each beep is scheduled on the audio clock.
+  await page('Page.addScriptToEvaluateOnNewDocument', { source: `window.__beeps = [];
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) { window.__beeps.push({ when, freq: this.frequency.value }); return start.call(this, when); };` });
   await page('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/?lang=vi` });
   await sleep(1200);
   assert.equal(await text('#start'), 'Bắt đầu ép tim');
@@ -82,6 +86,10 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   const beats = Number(await text('#count'));
   assert.ok(beats >= 3 && beats <= 5, `count after 2.1 s was ${beats}`);
   assert.equal(await text('#start'), 'Dừng');
+  // Beeps are scheduled ahead at the exact 110/min spacing (545 ms), not per frame.
+  const beeps = await evaluate('window.__beeps.filter(b => b.freq === 880)');
+  assert.ok(beeps.length >= 5, `scheduled ${beeps.length} beeps`);
+  for (let i = 1; i < beeps.length; i++) assert.ok(Math.abs(beeps[i].when - beeps[i - 1].when - 60 / 110) < 0.002, 'even spacing');
 
   // AED analysis pauses the compression clock and blocks hands-on.
   await evaluate(`location.hash = '#aed'`);

@@ -1,6 +1,6 @@
 // Offline support: precache the whole app on install, serve cache-first, refresh in the
 // background. Bump VERSION when files change so phones pick up the new copy.
-const VERSION = 'cpr-coach-v7';
+const VERSION = 'cpr-coach-v8';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'src/app.js', 'src/cpr.js', 'src/protocols.js', 'src/log.js', 'src/i18n.js', 'src/art.js', 'src/triage.js', 'src/practice.js', 'src/location.js',

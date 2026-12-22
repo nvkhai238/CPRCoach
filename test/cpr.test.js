@@ -66,3 +66,25 @@ test('timer excludes paused time (AED analysis)', () => {
   timer.reset();
   assert.equal(timer.elapsed, 0);
 });
+
+test('scheduled cues line up with phaseAt and do not repeat across windows', async () => {
+  const { cues } = await import('../src/cpr.js');
+  for (const ratio of [0, 30, 15]) {
+    const opts = { ratio, rate: 113 };
+    // Cues fetched in uneven windows equal cues fetched in one go.
+    const whole = cues(0, 90000, opts);
+    const parts = [];
+    for (let t = 0; t < 90000; t += 1337) parts.push(...cues(t, Math.min(t + 1337, 90000), opts));
+    assert.deepEqual(parts, whole, `ratio ${ratio}`);
+    for (const { at, kind } of whole) {
+      const p = phaseAt(at + 0.5, opts), before = phaseAt(at - 0.5, opts);
+      if (kind === 'breathe') assert.equal(p.phase, 'breathe');
+      else {
+        assert.equal(p.phase, 'compress');
+        assert.notEqual(p.beat, at ? before.beat : null, 'a new compression starts at each beat cue');
+        assert.equal(kind === 'accent', ratio > 0 && p.count === 1);
+      }
+    }
+  }
+  assert.equal(cues(0, 60000, { ratio: 0, rate: 110 }).length, 110);
+});

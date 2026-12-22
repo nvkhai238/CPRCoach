@@ -59,3 +59,24 @@ export function createTimer(now = () => Date.now()) {
     get elapsed() { return total + (since === null ? 0 : now() - since); }
   };
 }
+
+/**
+ * Sound cues that start in [fromMs, toMs) of active CPR, for scheduling beeps ahead on the
+ * audio clock: { at, kind } with kind 'beat', 'accent' (first compression of a set) or
+ * 'breathe' (start of the breath pause). Matches phaseAt exactly.
+ */
+export function cues(fromMs, toMs, { ratio = 0, rate = DEFAULT_RATE } = {}) {
+  const beat = beatMs(rate), out = [];
+  const from = Math.max(0, fromMs);
+  if (!ratio) {
+    for (let n = Math.ceil(from / beat); n * beat < toMs; n++) out.push({ at: n * beat, kind: 'beat' });
+    return out;
+  }
+  const block = ratio * beat, cycleMs = block + BREATH_MS;
+  for (let c = Math.floor(from / cycleMs); c * cycleMs < toMs; c++) {
+    const start = c * cycleMs;
+    for (let i = 0; i < ratio; i++) out.push({ at: start + i * beat, kind: i ? 'beat' : 'accent' });
+    out.push({ at: start + block, kind: 'breathe' });
+  }
+  return out.filter(e => e.at >= from && e.at < toMs);
+}
