@@ -1,7 +1,7 @@
 import { phaseAt, clock, clampRate, createTimer, beatMs, DEFAULT_RATE, SWAP_MS } from './cpr.js';
 import { FIRST, next, results } from './triage.js';
 import { tapRate, verdict, score } from './practice.js';
-import { ratiosFor, pickRatio } from './protocols.js';
+import { ratiosFor, pickRatio, aidTopics } from './protocols.js';
 import { createLog, summary } from './log.js';
 import { translator, languages } from './i18n.js';
 import { handArt, padsArt, recoveryArt } from './art.js';
@@ -78,9 +78,11 @@ const opts = () => ({ ratio: settings.ratio, rate: settings.rate });
 // touching total compression time or the 2-minute swap timer.
 const rebase = () => { session.base = timer.elapsed; session.lastBeat = null; session.lastPhase = null; };
 
+// Only one animation loop may run, or a quick pause/resume would double every beep.
+let looping = false;
 function run() {
   timer.start();
-  requestAnimationFrame(tick);
+  if (!looping) { looping = true; requestAnimationFrame(tick); }
 }
 
 // Audio can only start from a user gesture, so every entry point calls this first.
@@ -136,7 +138,7 @@ $('end').onclick = endSession;
 $('mini-btn').onclick = () => { location.hash = '#cpr'; };
 
 function tick() {
-  if (!session.on || !timer.running) return;
+  if (!session.on || !timer.running) { looping = false; return; }
   const elapsed = timer.elapsed;
   const p = phaseAt(elapsed - session.base, opts());
   $('time').textContent = clock(elapsed);
@@ -326,9 +328,9 @@ $('log-clear').onclick = () => {
 
 // ---------- views ----------
 
-const views = ['cpr', 'aed', 'choking', 'recovery', 'more', 'check', 'practice'];
+const views = ['cpr', 'aed', 'choking', 'aid', 'recovery', 'more', 'check', 'practice'];
 // Sub-views highlight the tab they belong to.
-const tabOf = { check: 'cpr', practice: 'more' };
+const tabOf = { check: 'cpr', practice: 'more', recovery: 'aid' };
 const currentView = () => { const v = location.hash.slice(1); return views.includes(v) ? v : 'cpr'; };
 
 function renderMini(p) {
@@ -339,6 +341,10 @@ function renderMini(p) {
     : p?.phase === 'breathe' ? t('cpr.breathe') : `${t('nav.cpr')} ${p?.count ?? ''}`;
   $('mini-btn').textContent = `${status} - ${clock(timer.elapsed)}`;
 }
+
+// Built once with i18n slots, so re-rendering text keeps open sections open.
+$('aid-topics').innerHTML = aidTopics.map(id =>
+  `<details id="aid-${id}"><summary data-i18n="aid.${id}.title"></summary><ol data-i18n-list="aid.${id}.steps"></ol></details>`).join('');
 
 function applyText() {
   document.documentElement.lang = settings.lang;

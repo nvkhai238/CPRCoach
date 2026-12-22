@@ -13,7 +13,7 @@ the home screen, and collects no data. The interface is in Vietnamese and Englis
 | CPR | Pick the patient (adult, child, infant) and the method (hands-only, 30:2, 15:2). A metronome at 100-120 per minute beeps, vibrates, counts and pulses. Breath pauses are timed and spoken, and every 2 minutes it reminds you to swap compressors. It also has steps for before you start, technique and compression depth for each patient group, and how to give rescue breaths. |
 | AED | Step-by-step AED use with a pad placement drawing. Four buttons drive the flow: AED arrived, Analysing, Shock given, No shock. Analysing pauses the compression clock and shows "do not touch". After a shock (or no shock) compressions restart at once. |
 | Choking | Adults and children: 5 back blows, then 5 abdominal thrusts (chest thrusts in pregnancy or obesity). Infants: 5 back blows, then 5 chest thrusts, never abdominal thrusts. When the person becomes unresponsive, one button starts CPR. |
-| Recovery | The recovery position for someone unresponsive who is breathing normally. |
+| First aid | The recovery position (for someone unresponsive who is breathing normally), plus stroke (FAST signs), heart attack (including when aspirin is appropriate), severe bleeding (pressure, tourniquet), burns (20 minutes of cool running water, no folk remedies), seizures and drowning. |
 | Quick check | Reached from the CPR tab. It asks in order whether the scene is safe, whether the person responds and whether they breathe normally, then sends you to CPR (and starts it), the recovery position or the choking steps. |
 | Practice | Reached from More. A tap pad shows your rate and whether it is too slow, on rhythm or too fast, with an optional beep at 110. |
 | More | The rescue log, settings and sources. The log is a handover summary for paramedics (start time, patient, method, compression time, AED arrival, shocks and their times, swaps), and you can share or copy it. Settings: rate, beep, voice, vibration. |
@@ -82,7 +82,7 @@ When you change files, bump `VERSION` in `sw.js` so that installed copies update
 ## Medical content and limits
 
 The content follows lay-rescuer guidance from the American Heart Association (2020 Guidelines
-for CPR and ECC) and the European Resuscitation Council (Guidelines 2021):
+for CPR and ECC) and the European Resuscitation Council (Guidelines 2021, including the First Aid chapter):
 
 - Rate 100-120 per minute. Depth 5-6 cm in adults, about 5 cm in children (one third of the
   chest) and about 4 cm in infants. Let the chest recoil fully.

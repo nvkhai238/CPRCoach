@@ -117,6 +117,9 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   await click('#lang');
   assert.equal(await text('[data-tab=cpr] span'), 'CPR');
 
+  // First aid hub lists every topic.
+  assert.equal(await evaluate(`document.querySelectorAll('#aid-topics details').length`), 6);
+
   // Quick check: safe, unresponsive, not breathing -> "start CPR now" starts compressions.
   await evaluate(`location.hash = '#check'`);
   await sleep(150);

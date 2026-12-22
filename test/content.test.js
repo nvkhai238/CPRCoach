@@ -58,3 +58,13 @@ test('rescue log summary lists start, compression time, AED and shocks', () => {
   assert.equal(summary([], { t: translator('en'), activeMs: 0, clock }), 'No log yet.');
   assert.equal(log.count('shock'), 2);
 });
+
+test('every first aid topic has a title and steps in every language', async () => {
+  const { aidTopics } = await import('../src/protocols.js');
+  for (const lang of languages) {
+    for (const id of aidTopics) {
+      assert.equal(typeof strings[lang][`aid.${id}.title`], 'string', `${lang} aid.${id}.title`);
+      assert.ok(strings[lang][`aid.${id}.steps`]?.length >= 3, `${lang} aid.${id}.steps`);
+    }
+  }
+});

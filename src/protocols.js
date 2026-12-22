@@ -17,3 +17,6 @@ export function pickRatio(patient, ratio) {
   const p = patients[patient] ?? patients.adult;
   return p.ratios.includes(ratio) ? ratio : p.defaultRatio;
 }
+
+// First aid topics on the First aid tab; each has aid.<id>.title and aid.<id>.steps in i18n.
+export const aidTopics = ['stroke', 'heart', 'bleeding', 'burns', 'seizure', 'drowning'];

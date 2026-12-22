@@ -6,7 +6,7 @@ export const strings = {
     'app.title': 'CPR Coach',
     'app.call': 'Gọi 115',
     'app.callLabel': 'Gọi cấp cứu 115',
-    'nav.cpr': 'Ép tim', 'nav.aed': 'Máy AED', 'nav.choking': 'Hóc dị vật', 'nav.recovery': 'Hồi phục', 'nav.more': 'Thêm',
+    'nav.cpr': 'Ép tim', 'nav.aed': 'Máy AED', 'nav.choking': 'Hóc dị vật', 'nav.more': 'Thêm',
     'patient.label': 'Nạn nhân',
     'patient.adult': 'Người lớn', 'patient.child': 'Trẻ em', 'patient.infant': 'Trẻ sơ sinh',
     'patient.adult.hint': 'Từ tuổi dậy thì', 'patient.child.hint': '1 tuổi đến dậy thì', 'patient.infant.hint': 'Dưới 1 tuổi',
@@ -131,6 +131,57 @@ export const strings = {
     'practice.none': 'Bắt đầu gõ', 'practice.slow': 'Nhanh hơn', 'practice.good': 'Đúng nhịp', 'practice.fast': 'Chậm lại',
     'practice.score': 'Đúng nhịp {pct}% trong {n} lần gõ',
     'practice.beat': 'Bíp theo nhịp 110', 'practice.reset': 'Làm lại',
+    'nav.aid': 'Sơ cứu',
+    'aid.title': 'Sơ cứu thường gặp',
+    'aid.intro': 'Mọi trường hợp nặng: <b>gọi 115 trước</b>. Nếu nạn nhân ngừng thở bình thường, chuyển sang ép tim.',
+    'aid.stroke.title': 'Đột quỵ (tai biến mạch máu não)',
+    'aid.stroke.steps': [
+      'Nhận biết nhanh: <b>Mặt</b> méo khi cười, <b>Tay</b> yếu một bên (giơ hai tay, một tay rơi xuống), <b>Nói</b> khó hoặc ngọng.',
+      'Có một dấu hiệu là đủ: <b>gọi 115 ngay</b>, nói rõ nghi đột quỵ. Mỗi phút đều quan trọng.',
+      '<b>Ghi lại giờ</b> bắt đầu có triệu chứng (hoặc lần cuối thấy còn bình thường).',
+      'Không cho ăn uống, không cho uống thuốc, không cạo gió, không chích máu đầu ngón tay.',
+      'Nếu bất tỉnh mà còn thở: đặt nằm nghiêng an toàn.'
+    ],
+    'aid.heart.title': 'Nhồi máu cơ tim (đau ngực)',
+    'aid.heart.steps': [
+      'Dấu hiệu: đau, đè nặng, bóp nghẹt ngực trên vài phút, có thể lan ra tay, hàm, lưng; vã mồ hôi, khó thở, buồn nôn.',
+      '<b>Gọi 115 ngay</b>. Cho nạn nhân ngồi nghỉ, nới lỏng quần áo, không để tự đi lại.',
+      'Người lớn, tỉnh, không dị ứng aspirin và không có bệnh chảy máu: có thể cho <b>nhai 1 viên aspirin (150-300 mg)</b>.',
+      'Nếu có thuốc tim của chính họ (nitroglycerin), giúp họ dùng theo đơn.',
+      'Nếu ngã gục và không thở bình thường: <b>ép tim ngay</b> và tìm AED.'
+    ],
+    'aid.bleeding.title': 'Chảy máu nặng',
+    'aid.bleeding.steps': [
+      'Gọi 115. Đeo găng hoặc lót túi ni lông nếu có.',
+      '<b>Ấn thật mạnh và liên tục</b> lên vết thương bằng gạc hoặc vải sạch, ít nhất 10 phút, không mở ra xem.',
+      'Máu thấm qua: <b>đắp thêm</b> lên trên, không bỏ lớp cũ.',
+      'Chảy máu ồ ạt ở tay chân không cầm được: buộc <b>garo</b> cách vết thương 5-7 cm phía trên (không buộc qua khớp), siết đến khi máu ngừng, <b>ghi giờ</b> buộc.',
+      'Không rút dị vật cắm sâu: ấn quanh dị vật và cố định lại. Giữ ấm cho nạn nhân.'
+    ],
+    'aid.burns.title': 'Bỏng',
+    'aid.burns.steps': [
+      '<b>Làm mát ngay</b> bằng nước mát sạch đang chảy trong <b>ít nhất 20 phút</b>. Không dùng nước đá.',
+      'Tháo nhẫn, đồng hồ, quần áo chỗ bỏng (trừ chỗ dính chặt vào da).',
+      '<b>Không bôi</b> kem đánh răng, nước mắm, mỡ, dầu, lòng trắng trứng. Không chọc vỡ bọng nước.',
+      'Che lỏng bằng màng bọc thực phẩm hoặc vải sạch, giữ ấm phần còn lại của cơ thể.',
+      'Gọi 115 hoặc đi viện nếu bỏng rộng, sâu, ở mặt, tay, bộ phận sinh dục, bỏng điện, bỏng hóa chất hoặc ở trẻ nhỏ.'
+    ],
+    'aid.seizure.title': 'Co giật',
+    'aid.seizure.steps': [
+      'Giữ bình tĩnh, dẹp vật cứng xung quanh, <b>kê mềm dưới đầu</b>.',
+      '<b>Không giữ chặt</b> tay chân. <b>Không nhét</b> gì vào miệng (kể cả thìa, ngón tay).',
+      '<b>Bấm giờ</b> cơn co giật.',
+      'Khi hết giật: đặt nằm nghiêng an toàn, ở bên cạnh đến khi tỉnh hẳn.',
+      'Gọi 115 nếu co giật quá 5 phút, lên cơn liên tiếp, lần đầu bị, bị thương, có thai, ở dưới nước hoặc không tỉnh lại.'
+    ],
+    'aid.drowning.title': 'Đuối nước',
+    'aid.drowning.steps': [
+      'Không nhảy xuống cứu nếu không được huấn luyện: <b>ném phao, đưa sào, dây</b> từ trên bờ.',
+      'Gọi 115. Đưa nạn nhân lên bờ, đặt nằm ngửa trên nền cứng.',
+      '<b>Không dốc ngược</b>, không xốc nước, không ấn bụng cho nước ra: mất thời gian quý giá.',
+      'Nếu không thở bình thường: <b>thổi 5 hơi</b> trước (nếu biết), rồi ép tim 30:2.',
+      'Người đã tỉnh lại vẫn phải đến viện để theo dõi.'
+    ],
     'more.settings': 'Cài đặt', 'more.log': 'Nhật ký cấp cứu', 'more.about': 'Giới thiệu',
     'settings.lang': 'Ngôn ngữ', 'settings.rate': 'Nhịp ép: {rate} lần/phút',
     'settings.voice': 'Nhắc bằng giọng nói', 'settings.vibrate': 'Rung theo nhịp (Android)', 'settings.sound': 'Tiếng bíp',
@@ -156,7 +207,7 @@ export const strings = {
     'app.title': 'CPR Coach',
     'app.call': 'Call 115',
     'app.callLabel': 'Call emergency 115',
-    'nav.cpr': 'CPR', 'nav.aed': 'AED', 'nav.choking': 'Choking', 'nav.recovery': 'Recovery', 'nav.more': 'More',
+    'nav.cpr': 'CPR', 'nav.aed': 'AED', 'nav.choking': 'Choking', 'nav.more': 'More',
     'patient.label': 'Patient',
     'patient.adult': 'Adult', 'patient.child': 'Child', 'patient.infant': 'Infant',
     'patient.adult.hint': 'Puberty and older', 'patient.child.hint': '1 year to puberty', 'patient.infant.hint': 'Under 1 year',
@@ -281,6 +332,57 @@ export const strings = {
     'practice.none': 'Start tapping', 'practice.slow': 'Faster', 'practice.good': 'Good rhythm', 'practice.fast': 'Slower',
     'practice.score': 'On rhythm {pct}% of {n} taps',
     'practice.beat': 'Beep at 110', 'practice.reset': 'Reset',
+    'nav.aid': 'First aid',
+    'aid.title': 'Common first aid',
+    'aid.intro': 'For anything serious, <b>call 115 first</b>. If the person stops breathing normally, start CPR.',
+    'aid.stroke.title': 'Stroke',
+    'aid.stroke.steps': [
+      'Spot it fast: <b>Face</b> droops on one side when smiling, <b>Arm</b> weak (raise both, one drifts down), <b>Speech</b> slurred or strange.',
+      'Any one sign is enough: <b>call 115 now</b> and say you suspect a stroke. Every minute counts.',
+      '<b>Note the time</b> the symptoms started (or when they were last seen well).',
+      'Give nothing to eat, drink or swallow; no folk remedies such as pricking the fingertips.',
+      'If they become unresponsive but breathe normally: recovery position.'
+    ],
+    'aid.heart.title': 'Heart attack (chest pain)',
+    'aid.heart.steps': [
+      'Signs: pain, pressure or squeezing in the chest lasting minutes, maybe spreading to the arm, jaw or back; sweating, breathlessness, nausea.',
+      '<b>Call 115 now</b>. Sit them down to rest, loosen tight clothing, do not let them walk around.',
+      'Adult, awake, not allergic to aspirin and no bleeding disorder: they may <b>chew one aspirin (150-300 mg)</b>.',
+      'If they have their own heart medicine (nitroglycerin), help them take it as prescribed.',
+      'If they collapse and do not breathe normally: <b>start CPR</b> and get an AED.'
+    ],
+    'aid.bleeding.title': 'Severe bleeding',
+    'aid.bleeding.steps': [
+      'Call 115. Wear gloves or use a plastic bag if you can.',
+      '<b>Press hard and keep pressing</b> on the wound with a clean pad or cloth for at least 10 minutes; do not lift it to look.',
+      'If blood soaks through: <b>add more</b> on top, do not remove the first layer.',
+      'Life-threatening bleeding from an arm or leg that pressure cannot stop: apply a <b>tourniquet</b> 5-7 cm above the wound (not over a joint), tighten until the bleeding stops, <b>note the time</b>.',
+      'Do not pull out an embedded object: press around it and pad it in place. Keep the person warm.'
+    ],
+    'aid.burns.title': 'Burns',
+    'aid.burns.steps': [
+      '<b>Cool it now</b> under cool running water for <b>at least 20 minutes</b>. No ice.',
+      'Remove rings, watches and clothing from the area (unless stuck to the skin).',
+      '<b>Do not apply</b> toothpaste, fish sauce, butter, oil or egg white. Do not burst blisters.',
+      'Cover loosely with cling film or a clean cloth and keep the rest of the body warm.',
+      'Call 115 or go to hospital for large or deep burns, burns to the face, hands or genitals, electrical or chemical burns, or burns in young children.'
+    ],
+    'aid.seizure.title': 'Seizure',
+    'aid.seizure.steps': [
+      'Stay calm, move hard objects away, <b>cushion the head</b>.',
+      '<b>Do not hold them down</b>. <b>Put nothing</b> in their mouth (no spoon, no fingers).',
+      '<b>Time</b> the seizure.',
+      'When the jerking stops: recovery position, stay with them until fully awake.',
+      'Call 115 if it lasts over 5 minutes, seizures repeat, it is their first, they are injured, pregnant, in water or do not wake up.'
+    ],
+    'aid.drowning.title': 'Drowning',
+    'aid.drowning.steps': [
+      'Do not jump in unless trained: <b>throw a float, reach with a pole or rope</b> from the shore.',
+      'Call 115. Get them out and lay them on their back on a firm surface.',
+      '<b>Do not hold them upside down</b>, shake them or press the belly to drain water: it wastes precious time.',
+      'If they are not breathing normally: <b>give 5 breaths</b> first (if you can), then CPR 30:2.',
+      'Anyone who was revived must still go to hospital.'
+    ],
     'more.settings': 'Settings', 'more.log': 'Rescue log', 'more.about': 'About',
     'settings.lang': 'Language', 'settings.rate': 'Compression rate: {rate} per minute',
     'settings.voice': 'Voice prompts', 'settings.vibrate': 'Vibrate with the beat (Android)', 'settings.sound': 'Beep',
