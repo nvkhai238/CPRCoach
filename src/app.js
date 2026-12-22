@@ -1,6 +1,7 @@
 import { phaseAt, clock, clampRate, createTimer, beatMs, DEFAULT_RATE, SWAP_MS } from './cpr.js';
 import { FIRST, next, results } from './triage.js';
 import { tapRate, verdict, score } from './practice.js';
+import { locate } from './location.js';
 import { ratiosFor, pickRatio, aidTopics } from './protocols.js';
 import { createLog, summary } from './log.js';
 import { translator, languages } from './i18n.js';
@@ -324,6 +325,35 @@ $('log-clear').onclick = () => {
   store.set('cpr.log', []);
   store.set('cpr.activeMs', 0);
   renderLog();
+};
+
+// ---------- location ----------
+
+let place = null;
+$('locate').onclick = async () => {
+  $('loc').hidden = false;
+  $('loc-coords').textContent = t('sos.locating');
+  $('loc-note').textContent = '';
+  $('loc-actions').hidden = true;
+  try {
+    place = await locate();
+    $('loc-coords').textContent = place.coords;
+    $('loc-note').textContent = t('sos.accuracy', { m: place.accuracy });
+    $('loc-map').href = place.url;
+    $('loc-actions').hidden = false;
+  } catch {
+    place = null;
+    $('loc-coords').textContent = '';
+    $('loc-note').textContent = t('sos.error');
+  }
+};
+$('loc-share').onclick = async () => {
+  if (!place) return;
+  const text = t('sos.message', place);
+  try {
+    if (navigator.share) await navigator.share({ text });
+    else { await navigator.clipboard.writeText(text); toast(t('log.copied')); }
+  } catch { /* share sheet cancelled or clipboard blocked */ }
 };
 
 // ---------- views ----------

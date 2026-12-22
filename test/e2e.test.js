@@ -59,14 +59,14 @@ async function openBrowser(width = 390, height = 844) {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'evaluate failed');
     return result.result.value;
   };
-  return { page, evaluate, errors, close: () => { ws.close(); chrome.kill(); } };
+  return { page, send, evaluate, errors, close: () => { ws.close(); chrome.kill(); } };
 }
 
 test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not installed', timeout: 60000 }, async t => {
   const server = await startServer();
   const browser = await openBrowser();
   t.after(() => { browser.close(); server.close(); });
-  const { page, evaluate, errors } = browser;
+  const { page, send, evaluate, errors } = browser;
   const text = sel => evaluate(`document.querySelector(${JSON.stringify(sel)}).textContent`);
   const click = sel => evaluate(`window.confirm = () => true; document.querySelector(${JSON.stringify(sel)}).click()`);
   const visible = sel => evaluate(`!document.querySelector(${JSON.stringify(sel)}).closest('[hidden]')`);
@@ -116,6 +116,14 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   // Language switch, then offline cache from the service worker.
   await click('#lang');
   assert.equal(await text('[data-tab=cpr] span'), 'CPR');
+
+  // GPS location for the dispatcher (emulated fix in Hanoi).
+  await send('Browser.grantPermissions', { permissions: ['geolocation'] });
+  await page('Emulation.setGeolocationOverride', { latitude: 21.0285123, longitude: 105.8542456, accuracy: 9 });
+  await click('#locate');
+  await sleep(500);
+  assert.equal(await text('#loc-coords'), '21.02851, 105.85425');
+  assert.equal(await evaluate(`document.querySelector('#loc-map').href`), 'https://maps.google.com/?q=21.02851,105.85425');
 
   // First aid hub lists every topic.
   assert.equal(await evaluate(`document.querySelectorAll('#aid-topics details').length`), 6);

@@ -56,6 +56,7 @@
       <summary data-i18n="before.title"></summary>
       <ol data-i18n-list="before.steps"></ol>
       <p class="note" data-i18n="before.alone"></p>
+      <p><a href="#more" data-i18n="before.locate"></a></p>
     </details>
     <details>
       <summary data-i18n="how.title"></summary>
@@ -154,6 +155,22 @@
 
   <!-- More: log, settings, about -->
   <section data-view="more" hidden>
+    <h2 data-i18n="sos.title"></h2>
+    <div class="choices three">
+      <a class="choice sos" href="tel:115"><strong>115</strong><span data-i18n="sos.115"></span></a>
+      <a class="choice sos" href="tel:114"><strong>114</strong><span data-i18n="sos.114"></span></a>
+      <a class="choice sos" href="tel:113"><strong>113</strong><span data-i18n="sos.113"></span></a>
+    </div>
+    <button class="big secondary" id="locate" type="button" data-i18n="sos.locate"></button>
+    <div class="card" id="loc" hidden aria-live="polite">
+      <p class="coords" id="loc-coords"></p>
+      <p class="note" id="loc-note"></p>
+      <div class="row" id="loc-actions">
+        <a class="btn as-button" id="loc-map" target="_blank" rel="noopener" data-i18n="sos.map"></a>
+        <button class="btn" id="loc-share" type="button" data-i18n="sos.share"></button>
+      </div>
+    </div>
+
     <h2 data-i18n="more.log"></h2>
     <p class="note" data-i18n="log.hint"></p>
     <pre class="log" id="log-text"></pre>

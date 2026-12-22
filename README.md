@@ -16,7 +16,7 @@ the home screen, and collects no data. The interface is in Vietnamese and Englis
 | First aid | The recovery position (for someone unresponsive who is breathing normally), plus stroke (FAST signs), heart attack (including when aspirin is appropriate), severe bleeding (pressure, tourniquet), burns (20 minutes of cool running water, no folk remedies), seizures and drowning. |
 | Quick check | Reached from the CPR tab. It asks in order whether the scene is safe, whether the person responds and whether they breathe normally, then sends you to CPR (and starts it), the recovery position or the choking steps. |
 | Practice | Reached from More. A tap pad shows your rate and whether it is too slow, on rhythm or too fast, with an optional beep at 110. |
-| More | The rescue log, settings and sources. The log is a handover summary for paramedics (start time, patient, method, compression time, AED arrival, shocks and their times, swaps), and you can share or copy it. Settings: rate, beep, voice, vibration. |
+| More | Emergency numbers (115 ambulance, 114 fire, 113 police) and a GPS button that shows your coordinates and a map link to read out or send to the dispatcher. Also the rescue log, settings and sources. The log is a handover summary for paramedics (start time, patient, method, compression time, AED arrival, shocks and their times, swaps), and you can share or copy it. Settings: rate, beep, voice, vibration. |
 
 The red "Call 115" button is always at the top. While CPR runs, a status bar on every other
 tab shows the count and the elapsed time, and the screen stays awake (Wake Lock API).
@@ -38,6 +38,7 @@ flowchart LR
   app --> art[src/art.js<br/>inline SVG drawings]:::box
   app --> tri[src/triage.js<br/>quick check questions]:::box
   app --> pr[src/practice.js<br/>tap rate and score]:::box
+  app --> loc[src/location.js<br/>GPS fix for the dispatcher]:::box
   sw[sw.js<br/>offline cache]:::box -.-> html
 ```
 
