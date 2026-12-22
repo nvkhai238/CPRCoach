@@ -1,4 +1,6 @@
-import { phaseAt, clock, clampRate, createTimer, DEFAULT_RATE, SWAP_MS } from './cpr.js';
+import { phaseAt, clock, clampRate, createTimer, beatMs, DEFAULT_RATE, SWAP_MS } from './cpr.js';
+import { FIRST, next, results } from './triage.js';
+import { tapRate, verdict, score } from './practice.js';
 import { ratiosFor, pickRatio } from './protocols.js';
 import { createLog, summary } from './log.js';
 import { translator, languages } from './i18n.js';
@@ -81,9 +83,15 @@ function run() {
   requestAnimationFrame(tick);
 }
 
-function startSession() {
+// Audio can only start from a user gesture, so every entry point calls this first.
+function ensureAudio() {
   audio ??= new (window.AudioContext || window.webkitAudioContext)();
   audio.resume();
+}
+
+function startSession() {
+  ensureAudio();
+  stopPracticeBeat();
   log.clear();
   timer.reset();
   Object.assign(session, { on: true, analyzing: false, base: 0, lastBeat: null, lastPhase: null, swaps: 0 });
@@ -189,6 +197,65 @@ $('aed-shock').onclick = afterAnalysis('shock');
 $('aed-noshock').onclick = afterAnalysis('noshock');
 $('choke-cpr').onclick = () => { location.hash = '#cpr'; if (!session.on) startSession(); };
 
+// ---------- quick check ----------
+
+const triage = { at: FIRST, result: null };
+const resetTriage = () => Object.assign(triage, { at: FIRST, result: null });
+const answer = yes => () => {
+  const step = next(triage.at, yes);
+  if (step.result) triage.result = step.result; else triage.at = step.question;
+  renderTriage();
+};
+$('triage-yes').onclick = answer(true);
+$('triage-no').onclick = answer(false);
+$('triage-restart').onclick = () => { resetTriage(); renderTriage(); };
+$('triage-go').onclick = () => {
+  const view = results[triage.result];
+  location.hash = '#' + view;
+  if (view === 'cpr' && !session.on) startSession();
+};
+
+function renderTriage() {
+  $('triage-text').innerHTML = triage.result ? t('triage.r.' + triage.result) : t('triage.q.' + triage.at);
+  $('triage-answers').hidden = Boolean(triage.result);
+  $('triage-go').hidden = !triage.result || !results[triage.result];
+  $('triage').classList.toggle('done', Boolean(triage.result));
+}
+
+// ---------- practice ----------
+
+const practice = { taps: [], beat: null };
+function tap(e) {
+  e.preventDefault();
+  practice.taps.push(performance.now());
+  if (practice.taps.length > 400) practice.taps.splice(0, 200);
+  buzz(15);
+  renderPractice();
+}
+$('pad').addEventListener('pointerdown', tap);
+$('pad').addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') tap(e); });
+$('pad-reset').onclick = () => { practice.taps = []; renderPractice(); };
+$('pad-beat').onchange = e => {
+  stopPracticeBeat();
+  if (!e.target.checked) return;
+  ensureAudio();
+  practice.beat = setInterval(() => beep(880), beatMs(DEFAULT_RATE));
+};
+function stopPracticeBeat() {
+  clearInterval(practice.beat);
+  practice.beat = null;
+  $('pad-beat').checked = false;
+}
+
+function renderPractice() {
+  const rate = tapRate(practice.taps), v = verdict(rate);
+  $('pad-rate').textContent = rate ?? '--';
+  $('pad-verdict').textContent = t('practice.' + v);
+  $('pad').className = 'pad ' + v;
+  const n = practice.taps.length;
+  $('pad-score').textContent = n > 2 ? t('practice.score', { pct: Math.round(score(practice.taps) * 100), n }) : '';
+}
+
 // ---------- choices and settings ----------
 
 for (const btn of document.querySelectorAll('[data-patient]')) {
@@ -259,7 +326,9 @@ $('log-clear').onclick = () => {
 
 // ---------- views ----------
 
-const views = ['cpr', 'aed', 'choking', 'recovery', 'more'];
+const views = ['cpr', 'aed', 'choking', 'recovery', 'more', 'check', 'practice'];
+// Sub-views highlight the tab they belong to.
+const tabOf = { check: 'cpr', practice: 'more' };
 const currentView = () => { const v = location.hash.slice(1); return views.includes(v) ? v : 'cpr'; };
 
 function renderMini(p) {
@@ -289,7 +358,7 @@ function render() {
   const view = currentView();
   for (const el of document.querySelectorAll('[data-view]')) el.hidden = el.dataset.view !== view;
   for (const a of document.querySelectorAll('[data-tab]')) {
-    if (a.dataset.tab === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.dataset.tab === (tabOf[view] ?? view)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   for (const btn of document.querySelectorAll('[data-patient]')) btn.setAttribute('aria-pressed', String(btn.dataset.patient === settings.patient));
   renderRatios();
@@ -316,11 +385,19 @@ function render() {
   for (const id of ['aed-arrived', 'aed-analyze']) $(id).disabled = !session.on || session.analyzing;
   for (const id of ['aed-shock', 'aed-noshock']) $(id).disabled = !session.analyzing;
   $('log-clear').disabled = session.on;
+  $('triage-link').hidden = session.on;
+  renderTriage();
+  renderPractice();
   renderLog();
   renderMini();
 }
 
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => {
+  if (currentView() === 'check') resetTriage();
+  if (currentView() !== 'practice') stopPracticeBeat();
+  render();
+  window.scrollTo(0, 0);
+});
 
 // Space starts, pauses and resumes from the keyboard (and switch access).
 document.addEventListener('keydown', e => {

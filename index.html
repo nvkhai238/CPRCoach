@@ -23,6 +23,7 @@
 <main>
   <!-- CPR -->
   <section data-view="cpr">
+    <a class="triage-link" id="triage-link" href="#check" data-i18n="triage.open"></a>
     <p class="label" data-i18n="patient.label"></p>
     <div class="choices three" role="group" id="patients">
       <button class="choice" type="button" data-patient="adult"><strong data-i18n="patient.adult"></strong><span data-i18n="patient.adult.hint"></span></button>
@@ -114,6 +115,36 @@
     <p class="note" data-i18n="recovery.trauma"></p>
   </section>
 
+  <!-- Quick check (triage) -->
+  <section data-view="check" hidden>
+    <h2 data-i18n="triage.title"></h2>
+    <div class="card triage" id="triage">
+      <p class="question" id="triage-text" aria-live="polite"></p>
+      <div class="row" id="triage-answers">
+        <button class="btn big-answer" id="triage-yes" type="button" data-i18n="triage.yes"></button>
+        <button class="btn big-answer" id="triage-no" type="button" data-i18n="triage.no"></button>
+      </div>
+      <button class="big" id="triage-go" type="button" hidden data-i18n="triage.go"></button>
+    </div>
+    <button class="link" id="triage-restart" type="button" data-i18n="triage.restart"></button>
+  </section>
+
+  <!-- Practice -->
+  <section data-view="practice" hidden>
+    <h2 data-i18n="practice.title"></h2>
+    <p data-i18n="practice.intro"></p>
+    <button class="pad" id="pad" type="button">
+      <span class="pad-rate" id="pad-rate">--</span>
+      <span class="pad-verdict" id="pad-verdict"></span>
+      <span class="pad-hint" data-i18n="practice.pad"></span>
+    </button>
+    <p class="note" id="pad-score" aria-live="polite"></p>
+    <div class="row">
+      <label class="btn toggle"><input type="checkbox" id="pad-beat"> <span data-i18n="practice.beat"></span></label>
+      <button class="btn" id="pad-reset" type="button" data-i18n="practice.reset"></button>
+    </div>
+  </section>
+
   <!-- More: log, settings, about -->
   <section data-view="more" hidden>
     <h2 data-i18n="more.log"></h2>
@@ -123,6 +154,8 @@
       <button class="btn" id="log-share" type="button" data-i18n="log.share"></button>
       <button class="btn" id="log-clear" type="button" data-i18n="log.clear"></button>
     </div>
+
+    <a class="big secondary as-button" href="#practice" data-i18n="practice.open"></a>
 
     <h2 data-i18n="more.settings"></h2>
     <div class="card">

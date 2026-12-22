@@ -116,6 +116,26 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   // Language switch, then offline cache from the service worker.
   await click('#lang');
   assert.equal(await text('[data-tab=cpr] span'), 'CPR');
+
+  // Quick check: safe, unresponsive, not breathing -> "start CPR now" starts compressions.
+  await evaluate(`location.hash = '#check'`);
+  await sleep(150);
+  for (const id of ['#triage-yes', '#triage-no', '#triage-no']) await click(id);
+  assert.match(await text('#triage-text'), /cardiac arrest/);
+  await click('#triage-go');
+  await sleep(300);
+  assert.equal(await evaluate('location.hash'), '#cpr');
+  assert.equal(await text('#start'), 'Stop');
+
+  // Practice pad: taps every 500 ms read as 120 per minute, on rhythm.
+  await evaluate(`location.hash = '#practice'`);
+  await evaluate(`new Promise(done => { let n = 0; const pad = document.querySelector('#pad');
+    const id = setInterval(() => { pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+      if (++n === 8) { clearInterval(id); done(); } }, 500); })`);
+  const rate = Number(await text('#pad-rate'));
+  assert.ok(rate >= 115 && rate <= 125, `practice rate ${rate}`);
+  assert.equal(await text('#pad-verdict'), 'Good rhythm');
+
   const cachedFiles = await evaluate(`navigator.serviceWorker.ready
     .then(() => caches.keys()).then(keys => caches.open(keys[0])).then(c => c.keys()).then(r => r.length)`);
   assert.ok(cachedFiles >= 14, `cached ${cachedFiles} files`);

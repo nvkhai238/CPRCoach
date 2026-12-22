@@ -14,6 +14,8 @@ the home screen, and collects no data. The interface is in Vietnamese and Englis
 | AED | Step-by-step AED use with a pad placement drawing. Four buttons drive the flow: AED arrived, Analysing, Shock given, No shock. Analysing pauses the compression clock and shows "do not touch". After a shock (or no shock) compressions restart at once. |
 | Choking | Adults and children: 5 back blows, then 5 abdominal thrusts (chest thrusts in pregnancy or obesity). Infants: 5 back blows, then 5 chest thrusts, never abdominal thrusts. When the person becomes unresponsive, one button starts CPR. |
 | Recovery | The recovery position for someone unresponsive who is breathing normally. |
+| Quick check | Reached from the CPR tab. It asks in order whether the scene is safe, whether the person responds and whether they breathe normally, then sends you to CPR (and starts it), the recovery position or the choking steps. |
+| Practice | Reached from More. A tap pad shows your rate and whether it is too slow, on rhythm or too fast, with an optional beep at 110. |
 | More | The rescue log, settings and sources. The log is a handover summary for paramedics (start time, patient, method, compression time, AED arrival, shocks and their times, swaps), and you can share or copy it. Settings: rate, beep, voice, vibration. |
 
 The red "Call 115" button is always at the top. While CPR runs, a status bar on every other
@@ -34,6 +36,8 @@ flowchart LR
   app --> log[src/log.js<br/>events and handover summary]:::box
   app --> i18n[src/i18n.js<br/>vi and en text]:::box
   app --> art[src/art.js<br/>inline SVG drawings]:::box
+  app --> tri[src/triage.js<br/>quick check questions]:::box
+  app --> pr[src/practice.js<br/>tap rate and score]:::box
   sw[sw.js<br/>offline cache]:::box -.-> html
 ```
 

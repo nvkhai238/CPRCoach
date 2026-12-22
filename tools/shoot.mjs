@@ -73,6 +73,9 @@ for (const step of script.split(',')) {
       : `window.confirm = () => true; document.querySelector(${JSON.stringify(arg)}).click()`;
     await page('Runtime.evaluate', { expression, userGesture: true });
     await sleep(200);
+  } else if (op === 'tap') {
+    // tap:#id sends a pointerdown with no delay after it, for rhythm practice.
+    await page('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(arg)}).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))` });
   } else if (op === 'full') {
     // Full-page screenshot, for long guide pages.
     const { result: { cssContentSize: { height: h } } } = await page('Page.getLayoutMetrics');
