@@ -100,6 +100,9 @@ for CPR and ECC) and the European Resuscitation Council (Guidelines 2021, includ
 - Choking: back blows and abdominal thrusts in adults and children over 1 year, back blows and
   chest thrusts in infants.
 
+[docs/MEDICAL.md](docs/MEDICAL.md) is a sheet for clinical review. It lists every clinical
+value, where it is in the code and its source.
+
 This app is an aid. It does not replace a hands-on first aid course or emergency services.
 The emergency number is 115 (Vietnam). The handover log uses the phone clock and is not a
 medical record.
