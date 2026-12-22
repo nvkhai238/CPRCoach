@@ -1,0 +1,337 @@
+import { phaseAt, clock, clampRate, createTimer, DEFAULT_RATE, SWAP_MS } from './cpr.js';
+import { ratiosFor, pickRatio } from './protocols.js';
+import { createLog, summary } from './log.js';
+import { translator, languages } from './i18n.js';
+import { handArt, padsArt } from './art.js';
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: keep in memory only */ } }
+};
+
+const params = new URLSearchParams(location.search);
+const defaults = { lang: /^vi\b/.test(navigator.language || 'vi') ? 'vi' : 'en', rate: DEFAULT_RATE, sound: true, voice: true, vibrate: true, patient: 'adult', ratio: 0 };
+const settings = { ...defaults, ...store.get('cpr.settings', {}) };
+if (params.get('lang')) settings.lang = params.get('lang');
+if (!languages.includes(settings.lang)) settings.lang = 'vi';
+settings.rate = clampRate(settings.rate);
+settings.ratio = pickRatio(settings.patient, settings.ratio);
+let t = translator(settings.lang);
+const saveSettings = () => store.set('cpr.settings', settings);
+
+// A session lasts from Start to End rescue; the timer only runs while compressions do.
+const timer = createTimer(() => performance.now());
+const log = createLog();
+log.events.push(...store.get('cpr.log', []));
+let activeMs = store.get('cpr.activeMs', 0);
+const session = { on: false, analyzing: false, base: 0, lastBeat: null, lastPhase: null, swaps: 0, wake: null };
+let audio = null;
+
+function record(type, details) {
+  log.add(type, details);
+  store.set('cpr.log', log.events);
+  store.set('cpr.activeMs', timer.elapsed);
+  renderLog();
+}
+
+// ---------- output: sound, voice, vibration ----------
+
+function beep(freq = 880, length = 0.06) {
+  if (!audio || !settings.sound) return;
+  const at = audio.currentTime, osc = audio.createOscillator(), gain = audio.createGain();
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.35, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(at);
+  osc.stop(at + length);
+}
+
+function say(key) {
+  const text = t(key);
+  $('live').textContent = text;
+  const synth = window.speechSynthesis;
+  if (!synth || !settings.voice) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = settings.lang === 'vi' ? 'vi-VN' : 'en-US';
+  u.rate = 1.1;
+  synth.speak(u);
+}
+
+const buzz = pattern => { if (settings.vibrate) navigator.vibrate?.(pattern); };
+
+async function keepAwake() {
+  try { session.wake = await navigator.wakeLock?.request('screen'); } catch { session.wake = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (session.on && document.visibilityState === 'visible') keepAwake();
+});
+
+// ---------- CPR session ----------
+
+const opts = () => ({ ratio: settings.ratio, rate: settings.rate });
+// Restart the count from 1 (after a ratio or rate change, or after AED analysis) without
+// touching total compression time or the 2-minute swap timer.
+const rebase = () => { session.base = timer.elapsed; session.lastBeat = null; session.lastPhase = null; };
+
+function run() {
+  timer.start();
+  requestAnimationFrame(tick);
+}
+
+function startSession() {
+  audio ??= new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  log.clear();
+  timer.reset();
+  Object.assign(session, { on: true, analyzing: false, base: 0, lastBeat: null, lastPhase: null, swaps: 0 });
+  record('start', { patient: settings.patient, ratio: settings.ratio });
+  keepAwake();
+  say('say.start');
+  run();
+  render();
+}
+
+function pauseSession() {
+  timer.pause();
+  record('pause');
+  window.speechSynthesis?.cancel();
+  render();
+}
+
+function resumeSession() {
+  audio?.resume();
+  session.analyzing = false;
+  rebase();
+  record('resume');
+  say('say.resume');
+  run();
+  render();
+}
+
+function endSession() {
+  if (!confirm(t('cpr.endConfirm'))) return;
+  timer.pause();
+  record('stop');
+  activeMs = timer.elapsed;
+  Object.assign(session, { on: false, analyzing: false });
+  session.wake?.release?.();
+  window.speechSynthesis?.cancel();
+  location.hash = '#more';
+  render();
+}
+
+$('start').onclick = () => (!session.on ? startSession() : timer.running ? pauseSession() : resumeSession());
+$('end').onclick = endSession;
+$('mini-btn').onclick = () => { location.hash = '#cpr'; };
+
+function tick() {
+  if (!session.on || !timer.running) return;
+  const elapsed = timer.elapsed;
+  const p = phaseAt(elapsed - session.base, opts());
+  $('time').textContent = clock(elapsed);
+  $('cycles').textContent = String(p.cycle);
+  const ring = $('ring');
+  if (p.phase === 'compress') {
+    if (p.beat !== session.lastBeat) {
+      session.lastBeat = p.beat;
+      // Accent the first compression of each set so rescuers can keep count.
+      beep(p.count === 1 && settings.ratio ? 1175 : 880);
+      buzz(40);
+      ring.classList.remove('pulse');
+      void ring.offsetWidth;
+      ring.classList.add('pulse');
+    }
+    $('count').textContent = String(p.count);
+    $('cue').textContent = settings.ratio ? t('cpr.pushDepth', { depth: t('depth.' + settings.patient) }) : t('cpr.push');
+    ring.classList.remove('breathe');
+  } else {
+    if (session.lastPhase !== 'breathe') { say('say.breathe'); beep(523, 0.25); buzz([120, 80, 120]); }
+    $('count').textContent = String(p.breathLeft);
+    $('cue').textContent = t('cpr.breathe');
+    ring.classList.add('breathe');
+  }
+  const swaps = Math.floor(elapsed / SWAP_MS);
+  if (swaps > session.swaps) {
+    session.swaps = swaps;
+    record('swap');
+    $('swap').hidden = false;
+    say('say.swap');
+    setTimeout(() => { $('swap').hidden = true; }, 15000);
+  }
+  session.lastPhase = p.phase;
+  renderMini(p);
+  requestAnimationFrame(tick);
+}
+
+// ---------- AED ----------
+
+$('aed-arrived').onclick = () => { record('aed'); toast(t('aed.arrived')); };
+$('aed-analyze').onclick = () => {
+  timer.pause();
+  session.analyzing = true;
+  record('analyze');
+  say('say.analyze');
+  buzz([300, 100, 300]);
+  render();
+};
+const afterAnalysis = type => () => {
+  record(type);
+  session.analyzing = false;
+  rebase();
+  say('say.resume');
+  run();
+  render();
+};
+$('aed-shock').onclick = afterAnalysis('shock');
+$('aed-noshock').onclick = afterAnalysis('noshock');
+$('choke-cpr').onclick = () => { location.hash = '#cpr'; if (!session.on) startSession(); };
+
+// ---------- choices and settings ----------
+
+for (const btn of document.querySelectorAll('[data-patient]')) {
+  btn.onclick = () => {
+    settings.patient = btn.dataset.patient;
+    settings.ratio = pickRatio(settings.patient, settings.ratio);
+    saveSettings();
+    if (session.on) rebase();
+    render();
+  };
+}
+
+function renderRatios() {
+  $('ratios').innerHTML = ratiosFor(settings.patient).map(r =>
+    `<button class="choice" type="button" data-ratio="${r}" aria-pressed="${r === settings.ratio}"><strong>${t('ratio.' + r)}</strong><span>${t(`ratio.${r}.hint`)}</span></button>`).join('');
+  $('ratios').className = `choices ${ratiosFor(settings.patient).length === 2 ? 'two' : 'three'}`;
+  for (const btn of $('ratios').querySelectorAll('button')) {
+    btn.onclick = () => { settings.ratio = Number(btn.dataset.ratio); saveSettings(); if (session.on) rebase(); render(); };
+  }
+}
+
+$('rate').oninput = e => {
+  settings.rate = clampRate(e.target.value);
+  saveSettings();
+  if (session.on) rebase();
+  render();
+};
+for (const name of ['sound', 'voice', 'vibrate']) {
+  $('opt-' + name).onchange = e => { settings[name] = e.target.checked; saveSettings(); };
+}
+$('lang').onclick = () => {
+  settings.lang = settings.lang === 'vi' ? 'en' : 'vi';
+  t = translator(settings.lang);
+  saveSettings();
+  render();
+};
+
+// ---------- log ----------
+
+const logText = () => summary(log.events, { t, activeMs: session.on ? timer.elapsed : activeMs, clock });
+function renderLog() { $('log-text').textContent = logText(); }
+
+function toast(text) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.textContent = text;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1800);
+}
+
+$('log-share').onclick = async () => {
+  const text = logText();
+  try {
+    if (navigator.share) await navigator.share({ title: t('log.title'), text });
+    else { await navigator.clipboard.writeText(text); toast(t('log.copied')); }
+  } catch { /* share sheet cancelled or clipboard blocked */ }
+};
+$('log-clear').onclick = () => {
+  if (session.on) return;
+  log.clear();
+  activeMs = 0;
+  store.set('cpr.log', []);
+  store.set('cpr.activeMs', 0);
+  renderLog();
+};
+
+// ---------- views ----------
+
+const views = ['cpr', 'aed', 'choking', 'recovery', 'more'];
+const currentView = () => { const v = location.hash.slice(1); return views.includes(v) ? v : 'cpr'; };
+
+function renderMini(p) {
+  const show = session.on && currentView() !== 'cpr';
+  $('mini').hidden = !show;
+  if (!show) return;
+  const status = session.analyzing ? t('aed.analyzing') : !timer.running ? t('cpr.paused')
+    : p?.phase === 'breathe' ? t('cpr.breathe') : `${t('nav.cpr')} ${p?.count ?? ''}`;
+  $('mini-btn').textContent = `${status} - ${clock(timer.elapsed)}`;
+}
+
+function applyText() {
+  document.documentElement.lang = settings.lang;
+  for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-list]')) el.innerHTML = t(el.dataset.i18nList).map(s => `<li>${s}</li>`).join('');
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  $('lang').textContent = languages.find(l => l !== settings.lang).toUpperCase();
+  $('how-list').innerHTML = t('how.' + settings.patient).map(s => `<li>${s}</li>`).join('');
+  $('hand-art').innerHTML = handArt(settings.patient, t('how.title'));
+  $('pads-art').innerHTML = padsArt(t('aed.padsLabel'));
+  $('rate-label').textContent = t('settings.rate', { rate: settings.rate });
+}
+
+function render() {
+  applyText();
+  const view = currentView();
+  for (const el of document.querySelectorAll('[data-view]')) el.hidden = el.dataset.view !== view;
+  for (const a of document.querySelectorAll('[data-tab]')) {
+    if (a.dataset.tab === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  for (const btn of document.querySelectorAll('[data-patient]')) btn.setAttribute('aria-pressed', String(btn.dataset.patient === settings.patient));
+  renderRatios();
+
+  $('rate').value = settings.rate;
+  $('rate-now').textContent = String(settings.rate);
+  for (const name of ['sound', 'voice', 'vibrate']) $('opt-' + name).checked = settings[name];
+  $('shocks').textContent = String(log.count('shock'));
+
+  const running = session.on && timer.running;
+  $('start').textContent = !session.on ? t('cpr.start') : running ? t('cpr.stop') : t('cpr.resume');
+  $('start').classList.toggle('secondary', running);
+  $('end').hidden = !session.on;
+  const ring = $('ring');
+  ring.classList.toggle('on', running);
+  ring.classList.toggle('analyze', session.analyzing);
+  if (!running) ring.classList.remove('breathe');
+  if (!session.on) { $('count').textContent = '0'; $('cue').textContent = t('cpr.ready'); }
+  else if (session.analyzing) $('cue').textContent = t('aed.analyzing');
+  else if (!running) $('cue').textContent = t('cpr.stopped');
+
+  $('aed-hint').hidden = session.on;
+  $('aed-analyzing').hidden = !session.analyzing;
+  for (const id of ['aed-arrived', 'aed-analyze']) $(id).disabled = !session.on || session.analyzing;
+  for (const id of ['aed-shock', 'aed-noshock']) $(id).disabled = !session.analyzing;
+  $('log-clear').disabled = session.on;
+  renderLog();
+  renderMini();
+}
+
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+// Space starts, pauses and resumes from the keyboard (and switch access).
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target === document.body && currentView() === 'cpr') { e.preventDefault(); $('start').click(); }
+});
+
+// ---------- install and offline ----------
+
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; $('install').hidden = false; });
+$('install').onclick = async () => { await installPrompt?.prompt(); installPrompt = null; $('install').hidden = true; };
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is optional */ });
+}
+
+render();
