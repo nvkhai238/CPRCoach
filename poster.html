@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CPR Coach - Poster</title>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -53,18 +54,6 @@
     <p><span data-i18n="poster.scan"></span><br><span class="url">nvkhai238.github.io/CPRCoach</span></p>
   </footer>
 </main>
-<script type="module">
-  import { translator, languages } from './src/i18n.js';
-  import { handArt, padsArt } from './src/art.js';
-  const saved = (() => { try { return JSON.parse(localStorage.getItem('cpr.settings'))?.lang; } catch { return null; } })();
-  const lang = [new URLSearchParams(location.search).get('lang'), saved].find(l => languages.includes(l)) ?? 'vi';
-  const t = translator(lang);
-  document.documentElement.lang = lang;
-  for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = t(el.dataset.i18n);
-  for (const el of document.querySelectorAll('[data-i18n-list]')) el.innerHTML = t(el.dataset.i18nList).map(s => `<li><span>${s}</span></li>`).join('');
-  document.getElementById('art-hands').innerHTML = handArt('adult', t('how.title'));
-  document.getElementById('art-pads').innerHTML = padsArt(t('aed.padsLabel'));
-  document.getElementById('print').onclick = () => print();
-</script>
+<script type="module" src="src/poster.js"></script>
 </body>
 </html>

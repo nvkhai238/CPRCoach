@@ -72,7 +72,8 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   const visible = sel => evaluate(`!document.querySelector(${JSON.stringify(sel)}).closest('[hidden]')`);
 
   // Record when each beep is scheduled on the audio clock.
-  await page('Page.addScriptToEvaluateOnNewDocument', { source: `window.__beeps = [];
+  await page('Page.addScriptToEvaluateOnNewDocument', { source: `window.__beeps = []; window.__csp = [];
+    document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI));
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) { window.__beeps.push({ when, freq: this.frequency.value }); return start.call(this, when); };` });
   await page('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/?lang=vi` });
@@ -172,6 +173,7 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   assert.ok(await text('#time') >= '00:01', 'compression time carried over');
   assert.ok((await evaluate(`JSON.parse(localStorage.getItem('cpr.log')).map(e => e.type).join()`)).startsWith('start,resume'));
 
+  assert.deepEqual(await evaluate('window.__csp'), [], 'no Content-Security-Policy violations');
   const cachedFiles = await evaluate(`navigator.serviceWorker.ready
     .then(() => caches.keys()).then(keys => caches.open(keys[0])).then(c => c.keys()).then(r => r.length)`);
   assert.ok(cachedFiles >= 14, `cached ${cachedFiles} files`);
@@ -181,5 +183,6 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   await sleep(800);
   assert.equal(await evaluate(`document.querySelectorAll('ol li').length`), 4);
   assert.equal(await evaluate(`document.querySelectorAll('.arts svg').length`), 2);
+  assert.deepEqual(await evaluate('window.__csp'), [], 'poster has no CSP violations');
   assert.deepEqual(errors, []);
 });
