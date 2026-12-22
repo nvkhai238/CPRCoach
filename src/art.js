@@ -32,3 +32,19 @@ export function padsArt(label) {
     <path d="M74 80 Q60 140 90 176 M138 146 Q130 168 110 176" stroke="var(--pad)" stroke-width="3" fill="none"/>
   </svg>`;
 }
+
+/** Recovery position: on the side, top knee bent forward, hand under the cheek, head tilted back. */
+export function recoveryArt(label) {
+  const limb = 'stroke="var(--line)" stroke-width="2" fill="var(--skin)"';
+  return `<svg viewBox="0 0 260 130" role="img" aria-label="${label}" class="art wide">
+    <path d="M10 112 H250" stroke="var(--line)" stroke-width="2"/>
+    <path d="M58 92 L40 110 L72 110 Z" ${limb}/>
+    <rect x="62" y="70" width="96" height="34" rx="16" ${limb}/>
+    <path d="M154 86 L206 92 L208 108 L150 104 Z" ${limb}/>
+    <path d="M150 78 L188 60 L212 104 L196 108 L180 76 L158 92 Z" ${limb}/>
+    <circle cx="42" cy="80" r="17" ${limb}/>
+    <path d="M70 78 L48 96 L30 98" stroke="var(--line)" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M70 78 L48 96 L30 98" stroke="var(--skin)" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <path d="M30 70 Q22 78 26 90" stroke="var(--accent)" stroke-width="3" fill="none" stroke-dasharray="4 4"/>
+  </svg>`;
+}

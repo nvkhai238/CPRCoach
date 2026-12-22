@@ -2,7 +2,7 @@ import { phaseAt, clock, clampRate, createTimer, DEFAULT_RATE, SWAP_MS } from '.
 import { ratiosFor, pickRatio } from './protocols.js';
 import { createLog, summary } from './log.js';
 import { translator, languages } from './i18n.js';
-import { handArt, padsArt } from './art.js';
+import { handArt, padsArt, recoveryArt } from './art.js';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -193,8 +193,9 @@ $('choke-cpr').onclick = () => { location.hash = '#cpr'; if (!session.on) startS
 
 for (const btn of document.querySelectorAll('[data-patient]')) {
   btn.onclick = () => {
+    // Each group starts from its recommended method (breaths matter more for children).
     settings.patient = btn.dataset.patient;
-    settings.ratio = pickRatio(settings.patient, settings.ratio);
+    settings.ratio = pickRatio(settings.patient);
     saveSettings();
     if (session.on) rebase();
     render();
@@ -279,6 +280,7 @@ function applyText() {
   $('how-list').innerHTML = t('how.' + settings.patient).map(s => `<li>${s}</li>`).join('');
   $('hand-art').innerHTML = handArt(settings.patient, t('how.title'));
   $('pads-art').innerHTML = padsArt(t('aed.padsLabel'));
+  $('recovery-art').innerHTML = recoveryArt(t('recovery.title'));
   $('rate-label').textContent = t('settings.rate', { rate: settings.rate });
 }
 
