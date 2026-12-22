@@ -1,21 +1,97 @@
 # CPR Coach
 
-A one-page web app that coaches a bystander through adult CPR until help arrives.
+Live: https://nvkhai238.github.io/CPRCoach/
 
-- Metronome at 110 compressions per minute (guideline range 100-120), with a visual pulse and
-  a count; the first compression of every 30 is accented.
-- Two modes: hands-only (continuous compressions, for anyone) and 30:2 (with a timed pause
-  for two rescue breaths, under 10 s).
-- Reminder to swap the person doing compressions every 2 minutes, spoken in Vietnamese when
-  the device has a Vietnamese voice.
-- Steps before starting (safety, check response and breathing, call 115, get an AED), how to
-  compress, and how to give breaths. One-tap call to 115.
-- Keeps the screen awake while running (Wake Lock API), works offline once loaded, no
-  libraries, no tracking. Space starts and stops.
+CPR Coach is a free web app that talks a bystander through cardiac arrest, choking and the
+recovery position until paramedics arrive. It works offline once opened, can be installed to
+the home screen, and collects no data. The interface is in Vietnamese and English.
 
-Run: `npm start` and open http://localhost:8000. Test: `npm test`.
+## What it does
 
-The timing logic is in `cpr.js` (pure, tested); the UI is `index.html` + `app.js`.
+| Tab | Content |
+|-----|---------|
+| CPR | Pick the patient (adult, child, infant) and the method (hands-only, 30:2, 15:2). A metronome at 100-120 per minute beeps, vibrates, counts and pulses. Breath pauses are timed and spoken, and every 2 minutes it reminds you to swap compressors. It also has steps for before you start, technique and compression depth for each patient group, and how to give rescue breaths. |
+| AED | Step-by-step AED use with a pad placement drawing. Four buttons drive the flow: AED arrived, Analysing, Shock given, No shock. Analysing pauses the compression clock and shows "do not touch". After a shock (or no shock) compressions restart at once. |
+| Choking | Adults and children: 5 back blows, then 5 abdominal thrusts (chest thrusts in pregnancy or obesity). Infants: 5 back blows, then 5 chest thrusts, never abdominal thrusts. When the person becomes unresponsive, one button starts CPR. |
+| Recovery | The recovery position for someone unresponsive who is breathing normally. |
+| More | The rescue log, settings and sources. The log is a handover summary for paramedics (start time, patient, method, compression time, AED arrival, shocks and their times, swaps), and you can share or copy it. Settings: rate, beep, voice, vibration. |
 
-This app follows AHA / ERC adult guidance and does not replace a first aid course. Children
-and infants need different technique.
+The red "Call 115" button is always at the top. While CPR runs, a status bar on every other
+tab shows the count and the elapsed time, and the screen stays awake (Wake Lock API).
+Pressing Space starts, pauses and resumes CPR.
+
+## How it is built
+
+The app uses plain HTML, CSS and ES modules. It has no framework, no build step and no runtime
+dependencies.
+
+```mermaid
+flowchart LR
+  classDef box fill:#f1f5f9,stroke:#475569,color:#0f172a
+  html[index.html<br/>views and text slots]:::box --> app[src/app.js<br/>UI, audio, voice, AED, log]:::box
+  app --> cpr[src/cpr.js<br/>rhythm, phases, timer]:::box
+  app --> proto[src/protocols.js<br/>patient groups and ratios]:::box
+  app --> log[src/log.js<br/>events and handover summary]:::box
+  app --> i18n[src/i18n.js<br/>vi and en text]:::box
+  app --> art[src/art.js<br/>inline SVG drawings]:::box
+  sw[sw.js<br/>offline cache]:::box -.-> html
+```
+
+- `src/cpr.js` is pure timing logic. `phaseAt(ms, {ratio, rate})` returns whether to compress
+  or breathe, the count, the cycle and the 2-minute swaps. `createTimer` only counts while
+  compressions run, so AED analysis does not advance the rhythm.
+- `src/i18n.js` holds every visible string. Elements carry `data-i18n` (text),
+  `data-i18n-list` (an `<ol>` filled from an array) or `data-i18n-aria`. To add a language,
+  add a table with the same keys. The tests fail if a key, list length or placeholder differs.
+- The settings and the last rescue log are kept in `localStorage`.
+
+AED flow:
+
+```mermaid
+stateDiagram-v2
+  classDef s fill:#f1f5f9,stroke:#475569,color:#0f172a
+  [*] --> Compressing: Start CPR
+  Compressing --> Paused: Stop
+  Paused --> Compressing: Resume
+  Compressing --> Analysing: AED is analysing
+  Analysing --> Compressing: Shock given / No shock
+  Compressing --> Ended: End rescue
+  Paused --> Ended: End rescue
+  Ended --> [*]
+  class Compressing,Paused,Analysing,Ended s
+```
+
+## Run and test
+
+```sh
+npm start          # http://localhost:8000
+npm test           # unit tests, content checks, offline cache check, e2e in headless Chrome
+npm run shots      # screenshots into shots/ (needs npm start running)
+```
+
+The end-to-end test (`test/e2e.test.js`) starts its own server and drives real headless Chrome
+over the DevTools protocol. It skips itself if Chrome is not installed. CI runs every test on
+each push (`.github/workflows/test.yml`).
+
+When you change files, bump `VERSION` in `sw.js` so that installed copies update.
+
+## Medical content and limits
+
+The content follows lay-rescuer guidance from the American Heart Association (2020 Guidelines
+for CPR and ECC) and the European Resuscitation Council (Guidelines 2021):
+
+- Rate 100-120 per minute. Depth 5-6 cm in adults, about 5 cm in children (one third of the
+  chest) and about 4 cm in infants. Let the chest recoil fully.
+- Adults: hands-only CPR for anyone, 30:2 if trained. Children and infants: 30:2 by default,
+  15:2 with two rescuers, hands-only if breaths are not possible.
+- Swap compressors every 2 minutes. Keep pauses for breaths under 10 seconds.
+- Choking: back blows and abdominal thrusts in adults and children over 1 year, back blows and
+  chest thrusts in infants.
+
+This app is an aid. It does not replace a hands-on first aid course or emergency services.
+The emergency number is 115 (Vietnam). The handover log uses the phone clock and is not a
+medical record.
+
+## License
+
+MIT
