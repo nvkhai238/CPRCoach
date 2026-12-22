@@ -10,12 +10,22 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="modulepreload" href="src/cpr.js">
+<link rel="modulepreload" href="src/protocols.js">
+<link rel="modulepreload" href="src/log.js">
+<link rel="modulepreload" href="src/i18n.js">
+<link rel="modulepreload" href="src/art.js">
+<link rel="modulepreload" href="src/triage.js">
+<link rel="modulepreload" href="src/practice.js">
+<link rel="modulepreload" href="src/location.js">
+<script>setTimeout(() => document.documentElement.classList.add('ready'), 1500);</script>
+<noscript><style>html main { visibility: visible !important; }</style></noscript>
 </head>
 <body>
 <header class="top">
   <h1 data-i18n="app.title">CPR Coach</h1>
   <div class="top-actions">
-    <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
+    <button class="lang" id="lang" type="button">EN</button>
     <a class="call" href="tel:115" data-i18n-aria="app.callLabel"><span data-i18n="app.call">Gọi 115</span></a>
   </div>
 </header>

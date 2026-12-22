@@ -423,6 +423,7 @@ function applyText() {
   for (const el of document.querySelectorAll('[data-i18n-list]')) el.innerHTML = t(el.dataset.i18nList).map(s => `<li>${s}</li>`).join('');
   for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
   $('lang').textContent = languages.find(l => l !== settings.lang).toUpperCase();
+  $('lang').setAttribute('aria-label', t('app.switchLang'));
   $('how-list').innerHTML = t('how.' + settings.patient).map(s => `<li>${s}</li>`).join('');
   $('hand-art').innerHTML = handArt(settings.patient, t('how.title'));
   $('pads-art').innerHTML = padsArt(t('aed.padsLabel'));
@@ -491,3 +492,4 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 render();
+document.documentElement.classList.add('ready');

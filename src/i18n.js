@@ -5,7 +5,7 @@ export const strings = {
   vi: {
     'app.title': 'CPR Coach',
     'app.call': 'Gọi 115',
-    'app.callLabel': 'Gọi cấp cứu 115',
+    'app.callLabel': 'Gọi 115 cấp cứu', 'app.switchLang': 'EN, English',
     'nav.cpr': 'Ép tim', 'nav.aed': 'Máy AED', 'nav.choking': 'Hóc dị vật', 'nav.more': 'Thêm',
     'patient.label': 'Nạn nhân',
     'patient.adult': 'Người lớn', 'patient.child': 'Trẻ em', 'patient.infant': 'Trẻ sơ sinh',
@@ -214,7 +214,7 @@ export const strings = {
   en: {
     'app.title': 'CPR Coach',
     'app.call': 'Call 115',
-    'app.callLabel': 'Call emergency 115',
+    'app.callLabel': 'Call 115 emergency', 'app.switchLang': 'VI, Tiếng Việt',
     'nav.cpr': 'CPR', 'nav.aed': 'AED', 'nav.choking': 'Choking', 'nav.more': 'More',
     'patient.label': 'Patient',
     'patient.adult': 'Adult', 'patient.child': 'Child', 'patient.infant': 'Infant',
