@@ -22,6 +22,12 @@ The red "Call 115" button is always at the top. While CPR runs, a status bar on 
 tab shows the count and the elapsed time, and the screen stays awake (Wake Lock API).
 Pressing Space starts, pauses and resumes CPR.
 
+Beeps are scheduled up to 1.5 s ahead on the Web Audio clock instead of being fired per frame.
+That keeps the spacing exact, and in Chrome the rhythm and the 2-minute swap reminder keep
+going while the page is hidden, for example during the 115 call. If the page is reloaded or the
+browser is killed during a rescue, reopening it within an hour offers to continue, with the
+compression time and the log kept.
+
 ## How it is built
 
 The app uses plain HTML, CSS and ES modules. It has no framework, no build step and no runtime

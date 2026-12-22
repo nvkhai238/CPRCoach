@@ -35,14 +35,14 @@ button { font: inherit; color: inherit; }
 .label { color: var(--muted); font-size: 13px; margin: 12px 0 0; text-transform: uppercase; letter-spacing: .6px; }
 
 .stage { display: grid; place-items: center; margin: 14px 0 10px; }
-.ring { width: min(74vw, 300px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; text-align: center;
+.ring { width: min(74vw, 300px, 40vh); min-width: 150px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; text-align: center;
   background: radial-gradient(circle at 50% 40%, #2b2f39, #1b1e25); border: 7px solid #33363f; transition: border-color .2s; padding: 16px; }
 .ring.on { border-color: var(--accent); }
 .ring.breathe { border-color: var(--amber); }
 .ring.analyze { border-color: #8ec5ff; }
 .ring.pulse { animation: pulse .18s ease-out; }
 @keyframes pulse { from { transform: scale(.94); box-shadow: 0 0 0 0 rgba(229,72,77,.55); } to { transform: scale(1); box-shadow: 0 0 0 24px rgba(229,72,77,0); } }
-.count { font-size: clamp(70px, 23vw, 116px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.count { font-size: clamp(56px, min(23vw, 13vh), 116px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .cue { font-size: 18px; color: var(--muted); margin-top: 6px; min-height: 27px; }
 .ring.analyze .cue { color: #cfe6ff; font-weight: 800; }
 .stats { margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -103,8 +103,6 @@ body:has(.mini:not([hidden])) { padding-bottom: calc(124px + var(--safe-bottom))
 .toggle { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
 
 /* Short screens (small phones, landscape): keep the ring and Start button above the fold. */
-.ring { width: min(74vw, 300px, 40vh); min-width: 150px; }
-.count { font-size: clamp(56px, min(23vw, 13vh), 116px); }
 @media (max-height: 760px) {
   .choice { min-height: 44px; padding: 7px 9px; }
   .choice span { display: none; }
