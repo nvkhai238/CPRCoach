@@ -73,6 +73,10 @@ for (const step of script.split(',')) {
       : `window.confirm = () => true; document.querySelector(${JSON.stringify(arg)}).click()`;
     await page('Runtime.evaluate', { expression, userGesture: true });
     await sleep(200);
+  } else if (op === 'light') {
+    // Emulate a phone in light mode (prefers-color-scheme: light).
+    await page('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+    await sleep(100);
   } else if (op === 'tap') {
     // tap:#id sends a pointerdown with no delay after it, for rhythm practice.
     await page('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(arg)}).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))` });

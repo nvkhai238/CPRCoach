@@ -20,7 +20,8 @@ the home screen, and collects no data. The interface is in Vietnamese and Englis
 
 The red "Call 115" button is always at the top. While CPR runs, a status bar on every other
 tab shows the count and the elapsed time, and the screen stays awake (Wake Lock API).
-Pressing Space starts, pauses and resumes CPR.
+Pressing Space starts, pauses and resumes CPR. The colours follow the phone's light or dark mode, since a light screen is easier
+to read in sunlight.
 
 Beeps are scheduled up to 1.5 s ahead on the Web Audio clock instead of being fired per frame.
 That keeps the spacing exact, and in Chrome the rhythm and the 2-minute swap reminder keep
