@@ -356,17 +356,19 @@ for (const btn of document.querySelectorAll('[data-patient]')) {
     settings.patient = btn.dataset.patient;
     settings.ratio = pickRatio(settings.patient);
     saveSettings();
-    if (session.on) rebase();
+    if (session.on) { rebase(); recordMode(); }
     render();
   };
 }
+
+const recordMode = () => record('mode', { patient: settings.patient, ratio: settings.ratio });
 
 function renderRatios() {
   $('ratios').innerHTML = ratiosFor(settings.patient).map(r =>
     `<button class="choice" type="button" data-ratio="${r}" aria-pressed="${r === settings.ratio}"><strong>${t('ratio.' + r)}</strong><span>${t(`ratio.${r}.hint`)}</span></button>`).join('');
   $('ratios').className = `choices ${ratiosFor(settings.patient).length === 2 ? 'two' : 'three'}`;
   for (const btn of $('ratios').querySelectorAll('button')) {
-    btn.onclick = () => { settings.ratio = Number(btn.dataset.ratio); saveSettings(); if (session.on) rebase(); render(); };
+    btn.onclick = () => { settings.ratio = Number(btn.dataset.ratio); saveSettings(); if (session.on) { rebase(); recordMode(); } render(); };
   }
 }
 
@@ -540,6 +542,14 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- install and offline ----------
+
+$('share-app').onclick = async () => {
+  const url = location.origin + location.pathname;
+  try {
+    if (navigator.share) await navigator.share({ title: 'CPR Coach', text: t('about.shareText'), url });
+    else { await navigator.clipboard.writeText(`${t('about.shareText')} ${url}`); toast(t('log.copied')); }
+  } catch { /* share sheet cancelled or clipboard blocked */ }
+};
 
 let installPrompt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; $('install').hidden = false; });

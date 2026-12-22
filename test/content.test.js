@@ -51,9 +51,10 @@ test('rescue log summary lists start, compression time, AED and shocks', () => {
   now += 60000; log.add('shock');
   now += 120000; log.add('shock');
   log.add('swap');
+  log.add('mode', { patient: 'adult', ratio: 30 });
   now += 60000; log.add('stop');
   const text = summary(log.events, { t: translator('vi'), activeMs: 7 * 60000, clock });
-  for (const part of ['14:05', 'Người lớn', 'Chỉ ép tim', '07:00', 'AED đến lúc 14:08', 'Số lần sốc điện: 2 (14:09, 14:11)', 'Đổi người ép: 1', 'Kết thúc lúc 14:12'])
+  for (const part of ['14:05', 'Người lớn', 'Chỉ ép tim', '07:00', 'AED đến lúc 14:08', 'Số lần sốc điện: 2 (14:09, 14:11)', 'Đổi người ép: 1', 'Lúc 14:11 đổi sang: Người lớn, 30 ép : 2 thổi', 'Kết thúc lúc 14:12'])
     assert.ok(text.includes(part), `missing "${part}" in\n${text}`);
   assert.equal(summary([], { t: translator('en'), activeMs: 0, clock }), 'No log yet.');
   assert.equal(log.count('shock'), 2);

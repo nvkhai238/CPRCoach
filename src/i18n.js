@@ -199,6 +199,7 @@ export const strings = {
     'log.started': 'Bắt đầu ép tim lúc {time} - {patient}, {mode}.',
     'log.active': 'Tổng thời gian ép tim: {time}.',
     'log.aed': 'AED đến lúc {time}.',
+    'log.mode': 'Lúc {time} đổi sang: {patient}, {mode}.',
     'log.shocks': 'Số lần sốc điện: {n} ({times}).',
     'log.swaps': 'Đổi người ép: {n} lần.',
     'log.stopped': 'Kết thúc lúc {time}.',
@@ -210,6 +211,7 @@ export const strings = {
     'about.disclaimer': 'Ứng dụng hỗ trợ, không thay thế khóa học sơ cấp cứu và không thay thế nhân viên y tế. Hãy học CPR có người hướng dẫn.',
     'about.sources': 'Nguồn tham khảo',
     'about.install': 'Cài lên màn hình chính để mở nhanh và dùng khi không có mạng.',
+    'about.share': 'Chia sẻ ứng dụng', 'about.shareText': 'CPR Coach: hướng dẫn ép tim, dùng AED và sơ cứu, chạy cả khi không có mạng. Cài sẵn trước khi cần:',
     'install.button': 'Cài ứng dụng',
     'offline.ready': 'Đã sẵn sàng dùng khi không có mạng'
   },
@@ -410,6 +412,7 @@ export const strings = {
     'log.started': 'CPR started at {time} - {patient}, {mode}.',
     'log.active': 'Total compression time: {time}.',
     'log.aed': 'AED arrived at {time}.',
+    'log.mode': 'At {time} changed to: {patient}, {mode}.',
     'log.shocks': 'Shocks given: {n} ({times}).',
     'log.swaps': 'Compressor swaps: {n}.',
     'log.stopped': 'Ended at {time}.',
@@ -421,6 +424,7 @@ export const strings = {
     'about.disclaimer': 'This app is an aid. It does not replace a first aid course or medical professionals. Take a hands-on CPR course.',
     'about.sources': 'Sources',
     'about.install': 'Add it to your home screen to open it fast and use it offline.',
+    'about.share': 'Share this app', 'about.shareText': 'CPR Coach: guided CPR, AED and first aid, works offline. Install it before you need it:',
     'install.button': 'Install app',
     'offline.ready': 'Ready to use offline'
   }
