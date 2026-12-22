@@ -111,12 +111,17 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
   await sleep(250);
   assert.ok(Number(await text('#count')) <= 2);
 
+  // Two minutes later (clock jumped ahead) the swap reminder shows and is logged.
+  await evaluate(`{ const orig = performance.now.bind(performance); performance.now = () => orig() + 120000; }`);
+  await sleep(600);
+  assert.ok(await visible('#swap'), 'swap reminder after 2 minutes');
+
   // Ending the rescue shows the handover log, kept across reloads.
   await click('#end');
   await sleep(300);
   assert.equal(await evaluate('location.hash'), '#more');
   const log = await text('#log-text');
-  for (const part of ['Người lớn', 'AED đến lúc', 'Số lần sốc điện: 1', 'Kết thúc lúc']) assert.ok(log.includes(part), `${part} in\n${log}`);
+  for (const part of ['Người lớn', 'AED đến lúc', 'Số lần sốc điện: 1', 'Đổi người ép: 1', 'Kết thúc lúc']) assert.ok(log.includes(part), `${part} in\n${log}`);
   await page('Page.reload');
   await sleep(1000);
   assert.ok((await text('#log-text')).includes('Số lần sốc điện: 1'), 'log persisted');

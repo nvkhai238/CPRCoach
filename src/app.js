@@ -117,7 +117,20 @@ function run() {
   timer.start();
   if (!looping) { looping = true; requestAnimationFrame(tick); }
   schedule();
-  sched.id ??= setInterval(schedule, 250);
+  sched.id ??= setInterval(() => { schedule(); checkSwap(); }, 250);
+}
+
+// Runs from the interval rather than the animation frame, so the reminder still plays while
+// the page is hidden.
+function checkSwap() {
+  if (!session.on || !timer.running) return;
+  const swaps = Math.floor(timer.elapsed / SWAP_MS);
+  if (swaps <= session.swaps) return;
+  session.swaps = swaps;
+  record('swap');
+  $('swap').hidden = false;
+  say('say.swap');
+  setTimeout(() => { $('swap').hidden = true; }, 15000);
 }
 
 // Audio can only start from a user gesture, so every entry point calls this first.
@@ -199,14 +212,6 @@ function tick() {
     $('count').textContent = String(p.breathLeft);
     $('cue').textContent = t('cpr.breathe');
     ring.classList.add('breathe');
-  }
-  const swaps = Math.floor(elapsed / SWAP_MS);
-  if (swaps > session.swaps) {
-    session.swaps = swaps;
-    record('swap');
-    $('swap').hidden = false;
-    say('say.swap');
-    setTimeout(() => { $('swap').hidden = true; }, 15000);
   }
   session.lastPhase = p.phase;
   renderMini(p);
