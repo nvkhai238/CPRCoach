@@ -63,9 +63,10 @@ async function openBrowser(width = 390, height = 844) {
 }
 
 test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not installed', timeout: 60000 }, async t => {
-  const server = await startServer();
+  const server = process.env.E2E_URL ? null : await startServer();
+  const base = process.env.E2E_URL ?? `http://127.0.0.1:${server.address().port}/`;
   const browser = await openBrowser();
-  t.after(() => { browser.close(); server.close(); });
+  t.after(() => { browser.close(); server?.close(); });
   const { page, send, evaluate, errors } = browser;
   const text = sel => evaluate(`document.querySelector(${JSON.stringify(sel)}).textContent`);
   const click = sel => evaluate(`window.confirm = () => true; document.querySelector(${JSON.stringify(sel)}).click()`);
@@ -76,7 +77,7 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
     document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI));
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) { window.__beeps.push({ when, freq: this.frequency.value }); return start.call(this, when); };` });
-  await page('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/?lang=vi` });
+  await page('Page.navigate', { url: `${base}?lang=vi` });
   await sleep(1200);
   assert.equal(await text('#start'), 'Bắt đầu ép tim');
   assert.equal(await text('#count'), '0');
@@ -178,8 +179,17 @@ test('full rescue flow in a real browser', { skip: !hasChrome && 'Chrome not ins
     .then(() => caches.keys()).then(keys => caches.open(keys[0])).then(c => c.keys()).then(r => r.length)`);
   assert.ok(cachedFiles >= 14, `cached ${cachedFiles} files`);
 
+  // With the network cut, a reload still serves the whole app from the service worker.
+  await page('Network.enable');
+  await page('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await page('Page.reload');
+  await sleep(1200);
+  assert.ok((await text('#start')).length > 0, 'app renders offline');
+  assert.equal(await evaluate(`document.querySelectorAll('#aid-topics details').length`), 6);
+  await page('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+
   // Printable poster renders its steps and drawings.
-  await page('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/poster.html?lang=en` });
+  await page('Page.navigate', { url: `${base}poster.html?lang=en` });
   await sleep(800);
   assert.equal(await evaluate(`document.querySelectorAll('ol li').length`), 4);
   assert.equal(await evaluate(`document.querySelectorAll('.arts svg').length`), 2);
