@@ -1,6 +1,6 @@
 // Offline support: precache the whole app on install, then serve only that copy, so files of
 // two versions never mix. VERSION is a hash of the files; npm test prints the value to set.
-const VERSION = 'cpr-coach-7c88b70932be';
+const VERSION = 'cpr-coach-a4b76f0b4b05';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'src/app.js', 'src/cpr.js', 'src/protocols.js', 'src/log.js', 'src/i18n.js', 'src/art.js', 'src/triage.js', 'src/practice.js', 'src/location.js', 'src/boot.js', 'src/poster.js',

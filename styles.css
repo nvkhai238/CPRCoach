@@ -130,10 +130,15 @@ body:has(.mini:not([hidden])) { padding-bottom: calc(124px + var(--safe-bottom))
   .choice span { display: none; }
   .label { margin-top: 8px; }
   .stage { margin: 8px 0 6px; }
-  .ring { width: min(74vw, 300px, 29vh); padding: 10px; }
+  .ring { width: min(74vw, 300px, 27vh); padding: 10px; }
   .cue { font-size: 15px; }
   .triage-link { padding: 8px 12px; font-size: 14px; }
   .big { padding: 14px; margin-top: 10px; }
+}
+@media (max-height: 760px) and (orientation: portrait) {
+  /* During a rescue the folded choices leave room for a larger count. */
+  #choices[hidden] ~ .stage .ring { width: min(74vw, 38vh); }
+  #choices[hidden] ~ .stage .count { font-size: 13vh; }
 }
 @media (max-width: 360px) {
   .tabs a { font-size: 11px; }
@@ -155,8 +160,10 @@ body:has(.mini:not([hidden])) { padding-bottom: calc(124px + var(--safe-bottom))
 @media (max-height: 600px) and (orientation: portrait) {
   [data-view="cpr"] .label { display: none; }
   .choices { margin: 6px 0; }
-  .ring { width: min(74vw, 30vh); padding: 10px; border-width: 5px; }
+  .ring { width: min(74vw, 25vh); min-width: 140px; padding: 8px; border-width: 5px; }
+  .count { font-size: 52px; }
   .cue { font-size: 14px; }
+  .choice strong, .triage-link { font-size: 13px; }
   .top { padding: 6px 12px; }
 }
 a.choice.sos { text-decoration: none; text-align: center; border-color: var(--sos-edge); }

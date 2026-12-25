@@ -295,7 +295,7 @@ export const strings = {
     'cpr.start': 'Start CPR', 'cpr.stop': 'Stop', 'cpr.resume': 'Resume',
     'cpr.push': 'Push hard, push fast', 'cpr.pushDepth': 'Push {depth} deep',
     'cpr.breathe': 'Give 2 breaths, then push', 'cpr.paused': 'Paused',
-    'cpr.stopped': 'seconds without compressions',
+    'cpr.stopped': 'hands-off seconds',
     'cpr.time': 'time', 'cpr.swapIn': 'next swap', 'cpr.rate': 'per min', 'cpr.shocks': 'shocks',
     'cpr.swap': '2 minutes: swap compressors if you can (under 10 s)',
     'cpr.end': 'End rescue', 'cpr.change': 'Change',
