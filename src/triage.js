@@ -1,6 +1,6 @@
 // "What should I do?" questions for a bystander. Each question has a yes and a no branch;
 // a branch is either another question id or a result. Order follows the lay-rescuer
-// sequence: danger, response, breathing (AHA 2020 / ERC 2021).
+// sequence: danger, response, call, breathing (ERC 2025).
 export const questions = {
   safe: { yes: 'responsive', no: 'result:unsafe' },
   responsive: { yes: 'choking', no: 'breathing' },

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { phaseAt, clock, beatMs, clampRate, createTimer, BREATH_MS, DEFAULT_RATE } from '../src/cpr.js';
+import { phaseAt, pauseReminders, clock, beatMs, clampRate, createTimer, BREATH_MS, DEFAULT_RATE } from '../src/cpr.js';
 
 const beatsIn = (ms, opts) => {
   const beats = new Set();
@@ -89,4 +89,9 @@ test('scheduled cues line up with phaseAt and do not repeat across windows', asy
     }
   }
   assert.equal(cues(0, 60000, { ratio: 0, rate: 110 }).length, 110);
+});
+
+test('a pause is called out three times: every 10 s, or every 20 s while an AED analyses', () => {
+  assert.deepEqual([9, 10, 19, 20, 30, 300].map(s => pauseReminders(s, false)), [0, 1, 1, 2, 3, 3]);
+  assert.deepEqual([19, 20, 59, 60, 300].map(s => pauseReminders(s, true)), [0, 1, 2, 3, 3]);
 });

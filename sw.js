@@ -1,6 +1,6 @@
-// Offline support: precache the whole app on install, serve cache-first, refresh in the
-// background. Bump VERSION when files change so phones pick up the new copy.
-const VERSION = 'cpr-coach-v17';
+// Offline support: precache the whole app on install, then serve only that copy, so files of
+// two versions never mix. VERSION is a hash of the files; npm test prints the value to set.
+const VERSION = 'cpr-coach-fcc189e52453';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'src/app.js', 'src/cpr.js', 'src/protocols.js', 'src/log.js', 'src/i18n.js', 'src/art.js', 'src/triage.js', 'src/practice.js', 'src/location.js', 'src/boot.js', 'src/poster.js',
@@ -9,7 +9,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -21,12 +21,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-  event.respondWith(caches.open(VERSION).then(async cache => {
-    const cached = await cache.match(request, { ignoreSearch: true });
-    const fresh = fetch(request).then(res => {
-      if (res.ok) cache.put(request, res.clone());
-      return res;
-    }).catch(() => cached);
-    return cached || fresh;
-  }));
+  event.respondWith(caches.open(VERSION)
+    .then(cache => cache.match(request, { ignoreSearch: true }))
+    .then(cached => cached || fetch(request)));
 });

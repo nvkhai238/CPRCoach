@@ -18,7 +18,7 @@ const wsUrl = await new Promise((resolve, reject) => {
     const m = buf.match(/ws:\/\/\S+/);
     if (m) resolve(m[0]);
   });
-  setTimeout(() => reject(new Error('chrome did not start')), 15000);
+  setTimeout(() => reject(new Error('chrome did not start')), 15000).unref();
 });
 const browser = new WebSocket(wsUrl);
 await new Promise(r => browser.addEventListener('open', r, { once: true }));

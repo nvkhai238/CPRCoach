@@ -7,6 +7,11 @@
 <meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
 <meta name="description" content="Hướng dẫn ép tim (CPR), dùng máy AED, sơ cứu hóc dị vật. Miễn phí, chạy không cần mạng.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nvkhai238.github.io/CPRCoach/">
+<meta property="og:title" content="CPR Coach - Hướng dẫn ép tim, AED và sơ cứu">
+<meta property="og:description" content="Đếm nhịp ép tim, chỉ cách dùng máy AED và sơ cứu. Miễn phí, chạy không cần mạng.">
+<meta property="og:image" content="https://nvkhai238.github.io/CPRCoach/icons/icon-512.png">
 <title>CPR Coach</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -43,6 +48,8 @@
       </div>
     </div>
     <a class="triage-link" id="triage-link" href="#check" data-i18n="triage.open"></a>
+    <button class="btn mode" id="mode" type="button" aria-controls="choices" hidden><strong id="mode-text"></strong><span data-i18n="cpr.change"></span></button>
+    <div id="choices">
     <p class="label" data-i18n="patient.label"></p>
     <div class="choices three" role="group" id="patients">
       <button class="choice" type="button" data-patient="adult"><strong data-i18n="patient.adult"></strong><span data-i18n="patient.adult.hint"></span></button>
@@ -51,6 +58,7 @@
     </div>
     <p class="label" data-i18n="ratio.label"></p>
     <div class="choices three" role="group" id="ratios"></div>
+    </div>
 
     <div class="stage">
       <div class="ring" id="ring">
@@ -65,7 +73,7 @@
     <button class="big" id="start" type="button"></button>
     <div class="stats">
       <div><b id="time">00:00</b><span data-i18n="cpr.time"></span></div>
-      <div><b id="cycles">0</b><span data-i18n="cpr.cycles"></span></div>
+      <div><b id="swap-in">02:00</b><span data-i18n="cpr.swapIn"></span></div>
       <div><b id="rate-now">110</b><span data-i18n="cpr.rate"></span></div>
       <div><b id="shocks">0</b><span data-i18n="cpr.shocks"></span></div>
     </div>
@@ -96,7 +104,7 @@
     <div class="card">
       <p class="note" id="aed-hint" data-i18n="aed.notRunning"></p>
       <div class="analyzing" id="aed-analyzing" hidden data-i18n="aed.analyzing"></div>
-      <div class="row">
+      <div class="row" id="aed-actions">
         <button class="btn" id="aed-arrived" type="button" data-i18n="aed.arrived"></button>
         <button class="btn warn" id="aed-analyze" type="button" data-i18n="aed.analyze"></button>
         <button class="btn danger" id="aed-shock" type="button" data-i18n="aed.shock"></button>
@@ -121,7 +129,8 @@
       <ol data-i18n-list="choke.infant"></ol>
     </div>
     <p class="banner" data-i18n="choke.unconscious"></p>
-    <button class="big" id="choke-cpr" type="button" data-i18n="choke.startCpr"></button>
+    <p class="label" data-i18n="start.for"></p>
+    <div class="choices three" role="group" data-start-for></div>
     <p class="note" data-i18n="choke.after"></p>
   </section>
 
@@ -152,6 +161,10 @@
         <button class="btn big-answer" id="triage-no" type="button" data-i18n="triage.no"></button>
       </div>
       <button class="big" id="triage-go" type="button" hidden data-i18n="triage.go"></button>
+      <div id="triage-who" hidden>
+        <p class="label" data-i18n="start.for"></p>
+        <div class="choices three" role="group" data-start-for></div>
+      </div>
     </div>
     <button class="link" id="triage-restart" type="button" data-i18n="triage.restart"></button>
   </section>
@@ -193,6 +206,10 @@
     <h2 data-i18n="more.log"></h2>
     <p class="note" data-i18n="log.hint"></p>
     <pre class="log" id="log-text"></pre>
+    <details id="log-prev" hidden>
+      <summary data-i18n="log.previous"></summary>
+      <pre class="log" id="log-prev-text"></pre>
+    </details>
     <div class="row">
       <button class="btn" id="log-share" type="button" data-i18n="log.share"></button>
       <button class="btn" id="log-clear" type="button" data-i18n="log.clear"></button>
@@ -200,17 +217,18 @@
 
     <a class="big secondary as-button" href="#practice" data-i18n="practice.open"></a>
 
-    <h2 data-i18n="more.settings"></h2>
-    <div class="card">
+    <details>
+      <summary data-i18n="more.settings"></summary>
       <label for="rate" id="rate-label"></label>
       <input type="range" id="rate" min="100" max="120" step="1">
       <label class="setting"><span data-i18n="settings.sound"></span><input type="checkbox" id="opt-sound"></label>
       <label class="setting"><span data-i18n="settings.voice"></span><input type="checkbox" id="opt-voice"></label>
       <p class="note" id="voice-note" hidden data-i18n="settings.noVoice"></p>
       <label class="setting"><span data-i18n="settings.vibrate"></span><input type="checkbox" id="opt-vibrate"></label>
-    </div>
+    </details>
 
-    <h2 data-i18n="more.about"></h2>
+    <details>
+    <summary data-i18n="more.about"></summary>
     <p data-i18n="about.text"></p>
     <p class="note" data-i18n="about.disclaimer"></p>
     <p data-i18n="about.install"></p>
@@ -221,10 +239,11 @@
     <p><a href="poster.html" target="_blank" rel="noopener" data-i18n="poster.open"></a></p>
     <h3 data-i18n="about.sources"></h3>
     <ul class="note">
-      <li><a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines" rel="noopener">AHA Guidelines for CPR and ECC (2020)</a></li>
-      <li><a href="https://cprguidelines.eu/" rel="noopener">European Resuscitation Council Guidelines (2021)</a></li>
+      <li><a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines" rel="noopener">AHA Guidelines for CPR and ECC (2025)</a></li>
+      <li><a href="https://cprguidelines.eu/" rel="noopener">European Resuscitation Council Guidelines (2025)</a></li>
       <li><a href="https://github.com/nvkhai238/CPRCoach" rel="noopener">github.com/nvkhai238/CPRCoach</a></li>
     </ul>
+    </details>
   </section>
 </main>
 

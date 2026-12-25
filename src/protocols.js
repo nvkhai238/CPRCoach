@@ -1,4 +1,4 @@
-// Patient groups and the CPR ratios offered for each (AHA 2020).
+// Patient groups and the CPR ratios offered for each (AHA 2020, unchanged in 2025).
 // Adults: hands-only for anyone, 30:2 if trained.
 // Children (1 year to puberty) and infants (under 1 year): breaths matter more, so 30:2 by
 // default, 15:2 with two rescuers, hands-only if the rescuer cannot or will not give breaths.
@@ -19,4 +19,4 @@ export function pickRatio(patient, ratio) {
 }
 
 // First aid topics on the First aid tab; each has aid.<id>.title and aid.<id>.steps in i18n.
-export const aidTopics = ['stroke', 'heart', 'bleeding', 'burns', 'seizure', 'drowning'];
+export const aidTopics = ['stroke', 'heart', 'bleeding', 'anaphylaxis', 'burns', 'electric', 'drowning', 'seizure', 'hypo', 'head', 'heatstroke', 'snakebite'];

@@ -10,9 +10,7 @@ const torso = `
 /** Where to push, per patient group. */
 export function handArt(patient, label) {
   const target = patient === 'infant'
-    ? `<circle cx="100" cy="88" r="7" fill="var(--accent)"/>
-       <rect x="92" y="84" width="7" height="30" rx="3.5" fill="var(--ink)" opacity=".85"/>
-       <rect x="101" y="84" width="7" height="30" rx="3.5" fill="var(--ink)" opacity=".85"/>
+    ? `<ellipse cx="100" cy="92" rx="14" ry="11" fill="var(--accent)" opacity=".9"/>
        <circle cx="78" cy="74" r="3" fill="var(--line)"/><circle cx="122" cy="74" r="3" fill="var(--line)"/>
        <path d="M78 74 L122 74" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>`
     : `<ellipse cx="100" cy="96" rx="${patient === 'child' ? 16 : 20}" ry="${patient === 'child' ? 12 : 15}" fill="var(--accent)" opacity=".9"/>
@@ -28,8 +26,8 @@ export function padsArt(label) {
     </g>`;
   // The person faces us, so their right side is on our left.
   return `<svg viewBox="0 0 200 180" role="img" aria-label="${label}" class="art">${torso}
-    ${pad(74, 56, -8)}${pad(138, 122, 24)}
-    <path d="M74 80 Q60 140 90 176 M138 146 Q130 168 110 176" stroke="var(--pad)" stroke-width="3" fill="none"/>
+    ${pad(74, 56, -8)}${pad(142, 98, 14)}
+    <path d="M74 80 Q60 140 90 176 M137 122 Q132 160 110 176" stroke="var(--pad)" stroke-width="3" fill="none"/>
   </svg>`;
 }
 

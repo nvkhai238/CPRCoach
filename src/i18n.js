@@ -1,5 +1,5 @@
-// All user-facing text, Vietnamese and English. Medical content follows AHA 2020 and
-// ERC 2021 guidance for lay rescuers. Lists are arrays; {name} placeholders are filled by t().
+// All user-facing text, Vietnamese and English. Medical content follows AHA and ERC
+// guidance for lay rescuers, updated to the 2025 editions (see docs/MEDICAL.md). Lists are arrays; {name} placeholders are filled by t().
 
 export const strings = {
   vi: {
@@ -19,22 +19,25 @@ export const strings = {
     'cpr.start': 'Bắt đầu ép tim', 'cpr.stop': 'Dừng', 'cpr.resume': 'Ép tiếp',
     'cpr.push': 'Ép mạnh, ép nhanh', 'cpr.pushDepth': 'Ép sâu {depth}',
     'cpr.breathe': 'Thổi 2 hơi, rồi ép tiếp', 'cpr.paused': 'Đang tạm dừng',
-    'cpr.stopped': 'Đã dừng. Bấm để ép tiếp.',
-    'cpr.time': 'thời gian', 'cpr.cycles': 'chu kỳ', 'cpr.rate': 'lần/phút', 'cpr.shocks': 'lần sốc',
+    'cpr.stopped': 'giây không ép tim. Bấm Ép tiếp.',
+    'cpr.time': 'thời gian', 'cpr.swapIn': 'đổi người sau', 'cpr.rate': 'lần/phút', 'cpr.shocks': 'lần sốc',
     'cpr.swap': 'Đã 2 phút: đổi người ép tim nếu có thể (dưới 10 giây)',
-    'cpr.end': 'Kết thúc cấp cứu',
+    'cpr.end': 'Kết thúc cấp cứu', 'cpr.change': 'Đổi',
     'cpr.endConfirm': 'Kết thúc và lưu nhật ký? Chỉ dừng khi nhân viên y tế tiếp nhận, nạn nhân tỉnh hoặc thở lại bình thường.',
     'say.start': 'Ép mạnh, ép nhanh, theo tiếng bíp',
     'say.breathe': 'Thổi hai hơi',
     'say.swap': 'Đã hai phút. Đổi người ép tim nếu có thể',
     'say.analyze': 'Không chạm vào nạn nhân',
     'say.resume': 'Ép tim ngay',
+    'say.paused': 'Đã dừng {s} giây. Nếu chưa thở bình thường, ép tim ngay',
+    'say.stillAnalyzing': 'Máy phân tích xong chưa? Sau khi sốc hoặc máy báo không cần sốc, ép tim ngay',
+    'start.for': 'Nạn nhân là ai? Bấm để bắt đầu ép tim',
     'depth.adult': '5-6 cm', 'depth.child': 'khoảng 5 cm', 'depth.infant': 'khoảng 4 cm',
     'before.title': 'Trước khi ép tim (30 giây)',
     'before.steps': [
       'Đảm bảo hiện trường an toàn cho bạn và nạn nhân.',
-      'Lay vai (trẻ sơ sinh: vỗ gan bàn chân), gọi to. Nếu không đáp ứng và <b>không thở hoặc chỉ thở ngáp</b>: coi như ngừng tim.',
-      '<b>Gọi 115</b>, bật loa ngoài, và nhờ người tìm <b>máy sốc điện AED</b>.',
+      'Lay vai (trẻ sơ sinh: vỗ gan bàn chân), gọi to. Không đáp ứng: <b>gọi 115 ngay</b>, bật loa ngoài, và nhờ người tìm <b>máy sốc điện AED</b>.',
+      'Trong lúc chờ 115 nghe máy, nhìn ngực tối đa 10 giây. <b>Không thở hoặc chỉ thở ngáp</b>: coi như ngừng tim.',
       'Đặt nạn nhân nằm ngửa trên mặt phẳng cứng, bộc lộ ngực.'
     ],
     'before.alone': 'Chỉ có một mình và không có điện thoại? Với người lớn: đi gọi cấp cứu trước. Với trẻ em, trẻ sơ sinh: ép tim và thổi ngạt 2 phút rồi mới đi gọi.',
@@ -52,8 +55,8 @@ export const strings = {
       'Thổi ngạt rất quan trọng với trẻ: nếu biết, hãy làm 30:2 (hai người cứu: 15:2).'
     ],
     'how.infant': [
-      'Một người cứu: dùng <b>2 ngón tay</b> ép ở giữa ngực, ngay dưới đường nối hai núm vú.',
-      'Hai người cứu: hai tay ôm quanh ngực, dùng <b>2 ngón cái</b> ép.',
+      'Dùng <b>gót một bàn tay</b> ép ở giữa ngực, ngay dưới đường nối hai núm vú. <b>Không ép bằng 2 ngón tay</b>: không đủ sâu.',
+      'Nếu ôm được quanh ngực bé (nhất là khi có hai người cứu): hai tay ôm ngực, ép bằng <b>2 ngón cái</b>.',
       'Ép sâu khoảng <b>1/3 bề dày lồng ngực</b>, khoảng 4 cm, để ngực nảy lên hết.',
       'Thổi ngạt: áp miệng bạn trùm cả <b>miệng và mũi</b> bé, thổi nhẹ.'
     ],
@@ -69,16 +72,16 @@ export const strings = {
     'aed.intro': 'AED có ở sân bay, nhà ga, trung tâm thương mại, tòa nhà lớn. Máy tự phân tích và chỉ sốc khi cần: bạn không thể làm hại nạn nhân bằng AED.',
     'aed.steps': [
       '<b>Bật máy</b> và làm theo giọng nói của máy. Vẫn tiếp tục ép tim trong lúc người khác chuẩn bị.',
-      'Bộc lộ ngực, lau khô. Cạo hoặc lấy bỏ miếng dán thuốc nếu có ở vị trí dán.',
+      'Bộc lộ ngực, lau khô, gỡ miếng dán thuốc ở vị trí dán. Điện cực phải dính vào <b>da trần</b>: áo ngực vướng chỗ dán thì đẩy sang hoặc cởi ra.',
       'Dán miếng điện cực theo hình trên miếng dán: một miếng <b>dưới xương đòn phải</b>, một miếng <b>bên trái, dưới nách</b>.',
-      'Trẻ nhỏ: dùng điện cực trẻ em nếu có. Nếu ngực nhỏ, dán <b>một miếng giữa ngực, một miếng giữa lưng</b>.',
+      'Trẻ nhỏ (dưới 25 kg): dùng điện cực hoặc chế độ trẻ em nếu có. Dán <b>một miếng giữa ngực, một miếng giữa lưng</b>.',
       'Khi máy phân tích: <b>không ai chạm vào nạn nhân</b>.',
       'Nếu máy báo sốc: hô "Tránh ra!", nhìn chắc không ai chạm, rồi bấm nút sốc.',
       'Sau khi sốc (hoặc máy báo không cần sốc): <b>ép tim ngay</b> 2 phút, máy sẽ tự phân tích lại.'
     ],
     'aed.arrived': 'AED đã đến', 'aed.analyze': 'Máy đang phân tích', 'aed.shock': 'Đã sốc điện', 'aed.noShock': 'Không cần sốc',
     'aed.analyzing': 'KHÔNG CHẠM VÀO NẠN NHÂN',
-    'aed.notRunning': 'Bắt đầu ép tim ở tab Ép tim trước, các nút ở đây sẽ ghi vào nhật ký.',
+    'aed.notRunning': 'Bắt đầu ép tim ở tab Ép tim trước. Khi đó ở đây có các nút ghi lúc AED đến, phân tích và sốc điện.',
     'aed.padsLabel': 'Vị trí dán điện cực',
     'choke.title': 'Hóc dị vật đường thở',
     'choke.signs': 'Dấu hiệu: ôm cổ, không nói được, không ho được hoặc ho yếu, thở rít, tím tái.',
@@ -95,12 +98,11 @@ export const strings = {
     'choke.infant': [
       'Đặt bé <b>nằm sấp dọc cẳng tay</b> bạn, đầu thấp hơn ngực, đỡ chắc hàm dưới.',
       'Dùng gót bàn tay <b>vỗ 5 lần</b> vào giữa hai xương bả vai.',
-      'Lật ngửa bé, đầu thấp. Dùng <b>2 ngón tay ép ngực 5 lần</b> (cùng vị trí ép tim), chậm và mạnh hơn.',
+      'Lật ngửa bé, đầu thấp. Dùng <b>gót một bàn tay ép ngực 5 lần</b> (hoặc 2 ngón cái, cùng vị trí ép tim), chậm và mạnh hơn.',
       'Lặp lại. <b>Không ép bụng</b> trẻ dưới 1 tuổi. Không móc họng mò dị vật.'
     ],
     'choke.unconscious': 'Nếu nạn nhân <b>bất tỉnh</b>: gọi 115 và <b>bắt đầu ép tim ngay</b>. Mỗi lần thổi ngạt, nhìn vào miệng: chỉ lấy dị vật nếu nhìn thấy rõ.',
     'choke.after': 'Sau khi đã ép bụng, nạn nhân nên được bác sĩ kiểm tra.',
-    'choke.startCpr': 'Bất tỉnh: chuyển sang ép tim',
     'recovery.title': 'Tư thế nằm nghiêng an toàn',
     'recovery.when': 'Dùng khi nạn nhân <b>bất tỉnh nhưng vẫn thở bình thường</b>, để đường thở thông và không bị sặc.',
     'recovery.steps': [
@@ -112,12 +114,12 @@ export const strings = {
       'Gọi 115. <b>Kiểm tra hơi thở liên tục</b>: nếu ngừng thở bình thường, lật ngửa và ép tim ngay.'
     ],
     'recovery.trauma': 'Nghi chấn thương cột sống (tai nạn, ngã cao): chỉ lật khi cần để giữ đường thở hoặc có nôn.',
-    'triage.open': 'Chưa chắc phải làm gì? Trả lời nhanh 3 câu',
+    'triage.open': 'Chưa chắc? Trả lời nhanh 3 câu hỏi',
     'triage.title': 'Kiểm tra nhanh',
     'triage.yes': 'Có', 'triage.no': 'Không', 'triage.restart': 'Hỏi lại từ đầu', 'triage.go': 'Làm ngay',
     'triage.q.safe': 'Khu vực có <b>an toàn</b> để bạn đến gần không? (xe cộ, điện, lửa, khí độc)',
     'triage.q.responsive': 'Lay vai và gọi to. Nạn nhân có <b>phản ứng</b> không? (mở mắt, cử động, trả lời)',
-    'triage.q.breathing': 'Nhìn ngực trong 10 giây. Nạn nhân có <b>thở bình thường</b> không? Thở ngáp, thở nấc là KHÔNG.',
+    'triage.q.breathing': '<b>Gọi 115 ngay</b>, bật loa ngoài. Rồi nhìn ngực tối đa 10 giây: nạn nhân có <b>thở bình thường</b> không? Thở ngáp, thở nấc là KHÔNG.',
     'triage.q.choking': 'Nạn nhân có đang <b>hóc</b> không? (ôm cổ, không nói được, không ho được, thở rít)',
     'triage.r.cpr': 'Có thể là <b>ngừng tim</b>. Gọi 115, nhờ người tìm AED và <b>ép tim ngay</b>.',
     'triage.r.recovery': 'Bất tỉnh nhưng còn thở. Gọi 115, đặt <b>nằm nghiêng an toàn</b> và theo dõi hơi thở liên tục.',
@@ -182,6 +184,54 @@ export const strings = {
       'Nếu không thở bình thường: <b>thổi 5 hơi</b> trước (nếu biết), rồi ép tim 30:2.',
       'Người đã tỉnh lại vẫn phải đến viện để theo dõi.'
     ],
+    'aid.anaphylaxis.title': 'Phản vệ (dị ứng nặng)',
+    'aid.anaphylaxis.steps': [
+      'Nghi phản vệ khi vừa ăn, dùng thuốc hoặc bị ong đốt mà <b>khó thở, thở rít, khò khè</b>, nổi mề đay, tái lạnh, choáng, đau bụng hoặc nôn.',
+      '<b>Gọi 115 ngay</b>, nói rõ nghi phản vệ. Loại bỏ nguyên nhân nếu biết và làm được.',
+      'Có bút tiêm adrenaline: <b>tiêm ngay vào mặt ngoài đùi</b>. Sau 5 phút chưa đỡ: tiêm liều thứ hai, tốt nhất ở đùi bên kia.',
+      'Cho nạn nhân <b>nằm</b>. Nếu khó thở: cho ngồi, duỗi thẳng chân.',
+      'Nếu ngừng thở bình thường: <b>ép tim ngay</b>.'
+    ],
+    'aid.electric.title': 'Điện giật',
+    'aid.electric.steps': [
+      '<b>Không chạm vào nạn nhân</b> khi còn dính điện. Ngắt cầu dao hoặc rút phích cắm trước.',
+      'Không ngắt được điện trong nhà: đứng chỗ khô, dùng <b>vật khô cách điện</b> (cán chổi gỗ, nhựa) gạt nguồn điện ra.',
+      'Dây điện đứt, điện cao thế: <b>đứng thật xa</b>, không dùng gậy hay cành cây. Gọi 115 và 114, chờ cắt điện.',
+      'Khi đã hết điện: nếu không thở bình thường, <b>ép tim ngay</b> và tìm AED. Có bỏng: xem mục Bỏng.',
+      'Dù thấy khỏe vẫn <b>phải đi khám</b>: điện giật có thể ảnh hưởng đến tim mà chưa có dấu hiệu.'
+    ],
+    'aid.hypo.title': 'Hạ đường huyết (người tiểu đường)',
+    'aid.hypo.steps': [
+      'Nghi hạ đường huyết khi người <b>tiểu đường</b> đột nhiên lơ mơ hoặc cư xử khác thường.',
+      'Còn tỉnh và nuốt được: cho <b>15-20 g đường</b>, ví dụ viên glucose, một nắm kẹo ngọt, hoặc 50-100 ml nước trái cây hay nước ngọt có đường.',
+      'Sau <b>15 phút</b> chưa đỡ: cho thêm một lần nữa. Khi đã đỡ: cho ăn nhẹ.',
+      '<b>Bất tỉnh: không cho ăn uống gì</b> vì có thể bị sặc. Gọi 115, đặt nằm nghiêng an toàn, theo dõi hơi thở.',
+      'Gọi 115 nếu không đỡ sau khi đã cho đường.'
+    ],
+    'aid.head.title': 'Chấn thương đầu',
+    'aid.head.steps': [
+      '<b>Gọi 115</b> nếu bất tỉnh chưa tỉnh lại, co giật, nói khó, đi không vững, vết thương lõm hoặc có dị vật, hoặc bị tai nạn tốc độ cao.',
+      'Ngã cao hoặc tai nạn xe: có thể bị thương ở cổ. <b>Giữ yên đầu và cổ</b>, chỉ di chuyển khi có nguy hiểm.',
+      '<b>Đến bệnh viện</b> nếu đã bất tỉnh dù chỉ thoáng qua, nôn, đau đầu không bớt, có vết thương hở hoặc chỗ sưng trên 5 cm.',
+      'Có người ở cùng ít nhất <b>24 giờ</b>. Không tự lái xe, ngừng chơi thể thao.',
+      'Nếu bất tỉnh và không thở bình thường: <b>ép tim ngay</b>.'
+    ],
+    'aid.heatstroke.title': 'Sốc nhiệt (say nắng nặng)',
+    'aid.heatstroke.steps': [
+      'Nghi sốc nhiệt khi ở nơi nóng hoặc vận động nặng mà <b>lú lẫn, kích động, co giật hoặc bất tỉnh</b>.',
+      '<b>Gọi 115</b>. Đưa vào chỗ mát, cởi bớt quần áo.',
+      '<b>Làm mát ngay</b>: ngâm người từ cổ trở xuống trong nước lạnh, luôn giữ đầu trên mặt nước. Không có bồn: dội nước lạnh, đắp khăn lạnh, phun nước và quạt.',
+      'Làm mát liên tục <b>15 phút</b> hoặc đến khi tỉnh táo lại. Làm mát trước, chuyển viện sau.',
+      'Bất tỉnh mà còn thở: đặt nằm nghiêng an toàn. Không thở bình thường: <b>ép tim ngay</b>.'
+    ],
+    'aid.snakebite.title': 'Rắn cắn',
+    'aid.snakebite.steps': [
+      'Tránh xa con rắn. <b>Gọi 115</b> hoặc đưa đến bệnh viện nhanh nhất có thể, kể cả khi chưa thấy triệu chứng.',
+      'Giữ nạn nhân <b>bình tĩnh và nằm yên</b>. Nẹp cố định tay hoặc chân bị cắn: cử động làm nọc lan nhanh hơn.',
+      'Tháo nhẫn, đồng hồ, quần áo chật ở chỗ bị cắn.',
+      '<b>Không</b> buộc garo, không rạch, không hút nọc, không chườm đá, không đắp lá hay thuốc dân gian.',
+      'Theo dõi hơi thở trên đường đi: nọc một số loài gây liệt thở. Ngừng thở bình thường: <b>ép tim và thổi ngạt ngay</b>.'
+    ],
     'sos.title': 'Số khẩn cấp và vị trí',
     'sos.115': 'Cấp cứu', 'sos.114': 'Cứu hỏa', 'sos.113': 'Công an',
     'sos.locate': 'Lấy vị trí của tôi (GPS)', 'sos.locating': 'Đang lấy vị trí...',
@@ -205,11 +255,12 @@ export const strings = {
     'poster.scan': 'Quét mã để mở CPR Coach: đếm nhịp, hướng dẫn AED, sơ cứu. Miễn phí, chạy không cần mạng.',
     'poster.print': 'In poster',
     'more.settings': 'Cài đặt', 'more.log': 'Nhật ký cấp cứu', 'more.about': 'Giới thiệu',
-    'settings.lang': 'Ngôn ngữ', 'settings.rate': 'Nhịp ép: {rate} lần/phút',
+    'settings.rate': 'Nhịp ép: {rate} lần/phút',
     'settings.voice': 'Nhắc bằng giọng nói', 'settings.noVoice': 'Máy này chưa có giọng đọc tiếng Việt nên sẽ không đọc lời nhắc (tiếng bíp và chữ vẫn chạy). Android: Cài đặt > Chuyển văn bản thành giọng nói > tải tiếng Việt.', 'settings.vibrate': 'Rung theo nhịp (Android)', 'settings.sound': 'Tiếng bíp',
     'log.title': 'NHẬT KÝ CẤP CỨU (CPR Coach)',
     'log.started': 'Bắt đầu ép tim lúc {time} - {patient}, {mode}.',
     'log.active': 'Tổng thời gian ép tim: {time}.',
+    'log.gaps': 'Tổng thời gian gián đoạn ép tim: {time}.',
     'log.aed': 'AED đến lúc {time}.',
     'log.mode': 'Lúc {time} đổi sang: {patient}, {mode}.',
     'log.shocks': 'Số lần sốc điện: {n} ({times}).',
@@ -217,15 +268,15 @@ export const strings = {
     'log.stopped': 'Kết thúc lúc {time}.',
     'log.generated': 'Thời gian theo đồng hồ điện thoại của người cứu.',
     'log.empty': 'Chưa có nhật ký.',
-    'log.share': 'Chia sẻ', 'log.copy': 'Sao chép', 'log.copied': 'Đã sao chép', 'log.clear': 'Xóa',
+    'log.share': 'Chia sẻ', 'log.copied': 'Đã sao chép', 'log.clear': 'Xóa',
+    'log.clearConfirm': 'Xóa nhật ký cấp cứu? Không lấy lại được.', 'log.previous': 'Các lần cấp cứu trước đó',
     'log.hint': 'Đưa nhật ký này cho nhân viên y tế khi họ đến.',
-    'about.text': 'CPR Coach miễn phí, mã nguồn mở, chạy không cần mạng sau lần mở đầu, không thu thập dữ liệu. Nội dung theo khuyến cáo của Hội Tim mạch Hoa Kỳ (AHA 2020) và Hội đồng Hồi sức châu Âu (ERC 2021) dành cho người không chuyên.',
+    'about.text': 'CPR Coach miễn phí, mã nguồn mở, chạy không cần mạng sau lần mở đầu, không thu thập dữ liệu. Nội dung theo khuyến cáo của Hội Tim mạch Hoa Kỳ (AHA) và Hội đồng Hồi sức châu Âu (ERC), cập nhật theo bản 2025, dành cho người không chuyên.',
     'about.disclaimer': 'Ứng dụng hỗ trợ, không thay thế khóa học sơ cấp cứu và không thay thế nhân viên y tế. Hãy học CPR có người hướng dẫn.',
     'about.sources': 'Nguồn tham khảo',
     'about.install': 'Cài lên màn hình chính để mở nhanh và dùng khi không có mạng. Trên iPhone: mở bằng Safari, bấm nút Chia sẻ rồi chọn <b>Thêm vào MH chính</b>.',
     'about.share': 'Chia sẻ ứng dụng', 'about.shareText': 'CPR Coach: hướng dẫn ép tim, dùng AED và sơ cứu, chạy cả khi không có mạng. Cài sẵn trước khi cần:',
-    'install.button': 'Cài ứng dụng',
-    'offline.ready': 'Đã sẵn sàng dùng khi không có mạng'
+    'install.button': 'Cài ứng dụng'
   },
   en: {
     'app.title': 'CPR Coach',
@@ -244,22 +295,25 @@ export const strings = {
     'cpr.start': 'Start CPR', 'cpr.stop': 'Stop', 'cpr.resume': 'Resume',
     'cpr.push': 'Push hard, push fast', 'cpr.pushDepth': 'Push {depth} deep',
     'cpr.breathe': 'Give 2 breaths, then push', 'cpr.paused': 'Paused',
-    'cpr.stopped': 'Stopped. Press to resume.',
-    'cpr.time': 'time', 'cpr.cycles': 'cycles', 'cpr.rate': 'per min', 'cpr.shocks': 'shocks',
+    'cpr.stopped': 'seconds without compressions. Press Resume.',
+    'cpr.time': 'time', 'cpr.swapIn': 'next swap', 'cpr.rate': 'per min', 'cpr.shocks': 'shocks',
     'cpr.swap': '2 minutes: swap compressors if you can (under 10 s)',
-    'cpr.end': 'End rescue',
+    'cpr.end': 'End rescue', 'cpr.change': 'Change',
     'cpr.endConfirm': 'End and save the log? Only stop when paramedics take over, or the person wakes up or breathes normally.',
     'say.start': 'Push hard and fast, with the beep',
     'say.breathe': 'Give two breaths',
     'say.swap': 'Two minutes. Swap compressors if you can',
     'say.analyze': 'Do not touch the patient',
     'say.resume': 'Start compressions now',
+    'say.paused': 'Stopped for {s} seconds. If they are not breathing normally, push now',
+    'say.stillAnalyzing': 'Has the AED finished? After the shock, or if no shock is advised, push now',
+    'start.for': 'Who is it? Press to start CPR',
     'depth.adult': '5-6 cm', 'depth.child': 'about 5 cm', 'depth.infant': 'about 4 cm',
     'before.title': 'Before you start (30 seconds)',
     'before.steps': [
       'Make sure the scene is safe for you and the person.',
-      'Tap the shoulders (infant: tap the sole of the foot) and shout. If there is no response and <b>no breathing or only gasping</b>: treat it as cardiac arrest.',
-      '<b>Call 115</b> on speaker and send someone for an <b>AED</b>.',
+      'Tap the shoulders (infant: tap the sole of the foot) and shout. No response: <b>call 115 now</b> on speaker and send someone for an <b>AED</b>.',
+      'While 115 picks up, watch the chest for up to 10 seconds. <b>No breathing or only gasping</b>: treat it as cardiac arrest.',
       'Lay the person on their back on a firm surface and expose the chest.'
     ],
     'before.alone': 'Alone with no phone? Adult: go and call first. Child or infant: give 2 minutes of CPR, then go and call.',
@@ -277,8 +331,8 @@ export const strings = {
       'Breaths matter for children: use 30:2 if you can (two rescuers: 15:2).'
     ],
     'how.infant': [
-      'One rescuer: <b>two fingers</b> in the centre of the chest, just below the nipple line.',
-      'Two rescuers: hands around the chest, push with <b>both thumbs</b>.',
+      'Push with the <b>heel of one hand</b> in the centre of the chest, just below the nipple line. <b>Do not use two fingers</b>: they do not push deep enough.',
+      'If your hands reach around the chest (best with two rescuers): hold it in both hands and push with <b>both thumbs</b>.',
       'Push about <b>one third of the chest depth</b>, about 4 cm; let it come back up.',
       'Breaths: cover the baby\'s <b>mouth and nose</b> with your mouth, gentle puffs.'
     ],
@@ -294,16 +348,16 @@ export const strings = {
     'aed.intro': 'AEDs are found in airports, stations, malls and large buildings. The machine analyses the heart and only shocks when needed: you cannot harm the person with it.',
     'aed.steps': [
       '<b>Switch it on</b> and follow its voice. Keep compressions going while someone else sets it up.',
-      'Expose and dry the chest. Remove medication patches where a pad goes.',
+      'Expose and dry the chest and remove medication patches where a pad goes. Pads must stick to <b>bare skin</b>: move or remove a bra that is in the way.',
       'Place the pads as pictured on them: one <b>below the right collarbone</b>, one <b>on the left side below the armpit</b>.',
-      'Small child: use child pads if available. If the chest is small, place <b>one in the centre of the chest and one in the centre of the back</b>.',
+      'Small child (under 25 kg): use child pads or child mode if available. Place <b>one in the centre of the chest and one in the centre of the back</b>.',
       'While it analyses: <b>nobody touches the person</b>.',
       'If it advises a shock: shout "Stand clear!", check nobody is touching, press the shock button.',
       'After the shock (or "no shock advised"): <b>restart compressions at once</b> for 2 minutes; it will analyse again.'
     ],
     'aed.arrived': 'AED arrived', 'aed.analyze': 'AED is analysing', 'aed.shock': 'Shock given', 'aed.noShock': 'No shock advised',
     'aed.analyzing': 'DO NOT TOUCH THE PATIENT',
-    'aed.notRunning': 'Start CPR on the CPR tab first; the buttons here record to the log.',
+    'aed.notRunning': 'Start CPR on the CPR tab first. Buttons to record the AED arriving, analysing and shocking then appear here.',
     'aed.padsLabel': 'Pad placement',
     'choke.title': 'Choking',
     'choke.signs': 'Signs: clutching the throat, unable to speak, no cough or a weak cough, noisy breathing, turning blue.',
@@ -320,12 +374,11 @@ export const strings = {
     'choke.infant': [
       'Lay the baby <b>face down along your forearm</b>, head lower than the chest, supporting the jaw.',
       'Give up to <b>5 back blows</b> between the shoulder blades with the heel of your hand.',
-      'Turn the baby face up, head low. Give <b>5 chest thrusts with two fingers</b> (same spot as CPR), slower and sharper.',
+      'Turn the baby face up, head low. Give <b>5 chest thrusts with the heel of one hand</b> (or both thumbs, same spot as CPR), slower and sharper.',
       'Repeat. <b>No abdominal thrusts</b> under 1 year. Do not sweep the mouth blindly.'
     ],
     'choke.unconscious': 'If they become <b>unresponsive</b>: call 115 and <b>start CPR at once</b>. Before each breath, look in the mouth and remove an object only if you can see it.',
     'choke.after': 'Anyone given abdominal thrusts should be checked by a doctor.',
-    'choke.startCpr': 'Unresponsive: start CPR',
     'recovery.title': 'Recovery position',
     'recovery.when': 'Use it when the person is <b>unresponsive but breathing normally</b>, to keep the airway open and prevent choking.',
     'recovery.steps': [
@@ -337,12 +390,12 @@ export const strings = {
       'Call 115. <b>Keep checking breathing</b>: if it stops being normal, roll them back and start CPR.'
     ],
     'recovery.trauma': 'Possible spinal injury (crash, fall from height): only roll them if needed to keep the airway open or if they vomit.',
-    'triage.open': 'Not sure what to do? Answer 3 quick questions',
+    'triage.open': 'Not sure? Answer 3 quick questions',
     'triage.title': 'Quick check',
     'triage.yes': 'Yes', 'triage.no': 'No', 'triage.restart': 'Start over', 'triage.go': 'Do it now',
     'triage.q.safe': 'Is it <b>safe</b> for you to approach? (traffic, electricity, fire, fumes)',
     'triage.q.responsive': 'Tap the shoulders and shout. Does the person <b>respond</b>? (eyes open, moves, answers)',
-    'triage.q.breathing': 'Watch the chest for 10 seconds. Are they <b>breathing normally</b>? Gasping counts as NO.',
+    'triage.q.breathing': '<b>Call 115 now</b> on speaker. Then watch the chest for up to 10 seconds: are they <b>breathing normally</b>? Gasping counts as NO.',
     'triage.q.choking': 'Are they <b>choking</b>? (clutching the throat, cannot speak or cough, noisy breathing)',
     'triage.r.cpr': 'This may be <b>cardiac arrest</b>. Call 115, send someone for an AED and <b>start CPR now</b>.',
     'triage.r.recovery': 'Unresponsive but breathing. Call 115, put them in the <b>recovery position</b> and keep checking breathing.',
@@ -407,6 +460,54 @@ export const strings = {
       'If they are not breathing normally: <b>give 5 breaths</b> first (if you can), then CPR 30:2.',
       'Anyone who was revived must still go to hospital.'
     ],
+    'aid.anaphylaxis.title': 'Anaphylaxis (severe allergy)',
+    'aid.anaphylaxis.steps': [
+      'Suspect it when, just after food, medicine or a sting, someone has <b>trouble breathing or noisy breathing</b>, hives, cold clammy skin, faintness, belly pain or vomiting.',
+      '<b>Call 115 now</b> and say you suspect anaphylaxis. Remove the trigger if you know it and can.',
+      'If there is an adrenaline auto-injector: <b>inject into the outer thigh at once</b>. No better after 5 minutes: give a second dose, ideally in the other thigh.',
+      'Have them <b>lie down</b>. If breathing is hard, let them sit up with their legs out straight.',
+      'If they stop breathing normally: <b>start CPR</b>.'
+    ],
+    'aid.electric.title': 'Electric shock',
+    'aid.electric.steps': [
+      '<b>Do not touch the person</b> while they are in contact with the current. Switch off the power or pull the plug first.',
+      'Cannot switch off a household supply? Stand somewhere dry and push the source away with a <b>dry object that does not conduct</b> (wooden broom handle, plastic).',
+      'Fallen or high-voltage lines: <b>stay well away</b>, do not use a stick or branch. Call 115 and 114 and wait for the power to be cut.',
+      'Once the power is off: if they are not breathing normally, <b>start CPR</b> and get an AED. For burns, see Burns.',
+      'They <b>must see a doctor</b> even if they feel fine: a shock can affect the heart without obvious signs.'
+    ],
+    'aid.hypo.title': 'Low blood sugar (diabetes)',
+    'aid.hypo.steps': [
+      'Suspect it when someone with <b>diabetes</b> suddenly becomes drowsy or behaves strangely.',
+      'Awake and able to swallow: give <b>15-20 g of sugar</b>, such as glucose tablets, a handful of sweets, or 50-100 ml of fruit juice or a sugary drink.',
+      'No better after <b>15 minutes</b>: give the same again. Once better, give a light snack.',
+      '<b>Unresponsive: give nothing by mouth</b>, they could choke. Call 115, use the recovery position and keep checking breathing.',
+      'Call 115 if they do not improve after sugar.'
+    ],
+    'aid.head.title': 'Head injury',
+    'aid.head.steps': [
+      '<b>Call 115</b> if they are knocked out and have not woken, have a seizure, trouble speaking or walking, a dent or an object in the wound, or were hurt at high speed.',
+      'After a fall from height or a crash the neck may be hurt. <b>Keep the head and neck still</b> and move them only if they are in danger.',
+      '<b>Go to hospital</b> if they were knocked out even briefly, vomit, have a headache that does not ease, an open wound or a swelling over 5 cm.',
+      'Someone should stay with them for at least <b>24 hours</b>. No driving, and stop any sport.',
+      'If unresponsive and not breathing normally: <b>start CPR</b>.'
+    ],
+    'aid.heatstroke.title': 'Heat stroke',
+    'aid.heatstroke.steps': [
+      'Suspect it when someone in the heat or after hard exercise is <b>confused, agitated, has a seizure or is unresponsive</b>.',
+      '<b>Call 115</b>. Move them somewhere cool and take off extra clothing.',
+      '<b>Cool them now</b>: cold water up to the neck, always holding the head above water. No bath: pour cold water, use cold wet cloths, or mist and fan them.',
+      'Keep cooling for <b>15 minutes</b> or until they are alert again. Cool first, transport second.',
+      'Unresponsive but breathing: recovery position. Not breathing normally: <b>start CPR</b>.'
+    ],
+    'aid.snakebite.title': 'Snake bite',
+    'aid.snakebite.steps': [
+      'Move away from the snake. <b>Call 115</b> or get to a hospital as fast as you can, even with no symptoms yet.',
+      'Keep the person <b>calm and lying still</b>. Splint the bitten arm or leg: movement spreads the venom faster.',
+      'Take off rings, watches and tight clothing near the bite.',
+      '<b>No</b> tourniquet, no cutting, no sucking, no ice, no herbal or folk remedies.',
+      'Watch their breathing on the way: some venoms paralyse it. If it stops being normal, <b>start CPR with breaths</b>.'
+    ],
     'sos.title': 'Emergency numbers and location',
     'sos.115': 'Ambulance', 'sos.114': 'Fire', 'sos.113': 'Police',
     'sos.locate': 'Get my location (GPS)', 'sos.locating': 'Getting location...',
@@ -430,11 +531,12 @@ export const strings = {
     'poster.scan': 'Scan to open CPR Coach: rhythm, AED guide, first aid. Free, works offline.',
     'poster.print': 'Print poster',
     'more.settings': 'Settings', 'more.log': 'Rescue log', 'more.about': 'About',
-    'settings.lang': 'Language', 'settings.rate': 'Compression rate: {rate} per minute',
+    'settings.rate': 'Compression rate: {rate} per minute',
     'settings.voice': 'Voice prompts', 'settings.noVoice': 'This device has no English voice, so prompts are not spoken (beeps and text still work).', 'settings.vibrate': 'Vibrate with the beat (Android)', 'settings.sound': 'Beep',
     'log.title': 'RESCUE LOG (CPR Coach)',
     'log.started': 'CPR started at {time} - {patient}, {mode}.',
     'log.active': 'Total compression time: {time}.',
+    'log.gaps': 'Total time compressions were interrupted: {time}.',
     'log.aed': 'AED arrived at {time}.',
     'log.mode': 'At {time} changed to: {patient}, {mode}.',
     'log.shocks': 'Shocks given: {n} ({times}).',
@@ -442,15 +544,15 @@ export const strings = {
     'log.stopped': 'Ended at {time}.',
     'log.generated': 'Times are from the rescuer\'s phone clock.',
     'log.empty': 'No log yet.',
-    'log.share': 'Share', 'log.copy': 'Copy', 'log.copied': 'Copied', 'log.clear': 'Clear',
+    'log.share': 'Share', 'log.copied': 'Copied', 'log.clear': 'Clear',
+    'log.clearConfirm': 'Clear the rescue log? This cannot be undone.', 'log.previous': 'Earlier rescues',
     'log.hint': 'Show this log to the paramedics when they arrive.',
-    'about.text': 'CPR Coach is free, open source, works offline after the first visit and collects no data. Content follows American Heart Association (AHA 2020) and European Resuscitation Council (ERC 2021) guidance for lay rescuers.',
+    'about.text': 'CPR Coach is free, open source, works offline after the first visit and collects no data. Content follows American Heart Association (AHA) and European Resuscitation Council (ERC) guidance for lay rescuers, updated to the 2025 editions.',
     'about.disclaimer': 'This app is an aid. It does not replace a first aid course or medical professionals. Take a hands-on CPR course.',
     'about.sources': 'Sources',
     'about.install': 'Add it to your home screen to open it fast and use it offline. On iPhone: open it in Safari, tap Share, then <b>Add to Home Screen</b>.',
     'about.share': 'Share this app', 'about.shareText': 'CPR Coach: guided CPR, AED and first aid, works offline. Install it before you need it:',
-    'install.button': 'Install app',
-    'offline.ready': 'Ready to use offline'
+    'install.button': 'Install app'
   }
 };
 

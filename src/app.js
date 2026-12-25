@@ -1,9 +1,9 @@
-import { phaseAt, cues, clock, clampRate, createTimer, beatMs, DEFAULT_RATE, SWAP_MS } from './cpr.js';
+import { phaseAt, cues, clock, pauseReminders, clampRate, createTimer, beatMs, DEFAULT_RATE, SWAP_MS } from './cpr.js';
 import { FIRST, next, results } from './triage.js';
 import { tapRate, verdict, score } from './practice.js';
 import { locate } from './location.js';
-import { ratiosFor, pickRatio, aidTopics } from './protocols.js';
-import { createLog, summary, unfinished, timeOfDay } from './log.js';
+import { patients, ratiosFor, pickRatio, aidTopics } from './protocols.js';
+import { createLog, summary, unfinished, earlier, timeOfDay } from './log.js';
 import { translator, languages } from './i18n.js';
 import { handArt, padsArt, recoveryArt } from './art.js';
 
@@ -28,7 +28,9 @@ const timer = createTimer(() => performance.now());
 const log = createLog();
 log.events.push(...store.get('cpr.log', []));
 let activeMs = store.get('cpr.activeMs', 0);
-const session = { on: false, analyzing: false, base: 0, lastBeat: null, lastPhase: null, swaps: 0, wake: null };
+let previous = store.get('cpr.previous', []);
+let choosing = false; // patient and method choices reopened during a rescue
+const session = { on: false, analyzing: false, base: 0, lastBeat: null, lastPhase: null, swaps: 0, wake: null, pausedAt: null, pausedFor: 0, reminded: 0 };
 let audio = null;
 
 function record(type, details) {
@@ -95,8 +97,8 @@ function voiceFor(lang) {
 window.speechSynthesis?.addEventListener?.('voiceschanged', () => renderVoiceNote());
 function renderVoiceNote() { $('voice-note').hidden = voiceFor(settings.lang) !== null; }
 
-function say(key) {
-  const text = t(key);
+function say(key, vars) {
+  const text = t(key, vars);
   $('live').textContent = text;
   const synth = window.speechSynthesis;
   const voice = voiceFor(settings.lang);
@@ -129,9 +131,32 @@ const rebase = () => { cancelBeeps(); session.base = timer.elapsed; session.last
 let looping = false;
 function run() {
   timer.start();
+  Object.assign(session, { pausedAt: null, pausedFor: 0, reminded: 0 });
   if (!looping) { looping = true; requestAnimationFrame(tick); }
   schedule();
-  sched.id ??= setInterval(() => { schedule(); checkSwap(); persistActive(); }, 250);
+  sched.id ??= setInterval(() => { schedule(); checkSwap(); checkPause(); persistActive(); }, 250);
+}
+
+function halt() {
+  timer.pause();
+  cancelBeeps();
+  session.pausedAt ??= performance.now();
+}
+
+// Blood stops flowing when compressions stop, so a pause counts up on screen and is called out.
+// This also catches a forgotten "Shock given" or "No shock" after the AED has finished.
+function checkPause() {
+  if (!session.on || timer.running) return;
+  const seconds = Math.floor((performance.now() - session.pausedAt) / 1000);
+  if (seconds === session.pausedFor) return;
+  session.pausedFor = seconds;
+  $('count').textContent = String(seconds);
+  renderMini();
+  const due = pauseReminders(seconds, session.analyzing);
+  if (due <= session.reminded) return;
+  session.reminded = due;
+  say(session.analyzing ? 'say.stillAnalyzing' : 'say.paused', { s: seconds });
+  buzz([200, 100, 200]);
 }
 
 // Save compression time about once a second, so a reload can restore it.
@@ -146,7 +171,6 @@ function persistActive() {
 
 // Only offer to continue a rescue that was active within the last hour.
 const restorable = () => !session.on && unfinished(log.events) && Date.now() - store.get('cpr.lastSeen', 0) < 3600000;
-const begin = () => (restorable() ? continueSession() : startSession());
 
 // Runs from the interval rather than the animation frame, so the reminder still plays while
 // the page is hidden.
@@ -163,6 +187,8 @@ function checkSwap() {
 
 // Audio can only start from a user gesture, so every entry point calls this first.
 function ensureAudio() {
+  // On an iPhone the silent switch would otherwise mute the beeps.
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
   audio ??= new (window.AudioContext || window.webkitAudioContext)();
   audio.resume();
 }
@@ -170,6 +196,9 @@ function ensureAudio() {
 function startSession() {
   ensureAudio();
   stopPracticeBeat();
+  previous = earlier(previous, { events: [...log.events], activeMs });
+  store.set('cpr.previous', previous);
+  choosing = false;
   log.clear();
   timer.reset();
   Object.assign(session, { on: true, analyzing: false, base: 0, lastBeat: null, lastPhase: null, swaps: 0 });
@@ -181,8 +210,7 @@ function startSession() {
 }
 
 function pauseSession() {
-  timer.pause();
-  cancelBeeps();
+  halt();
   record('pause');
   window.speechSynthesis?.cancel();
   render();
@@ -241,7 +269,7 @@ function tick() {
   const elapsed = timer.elapsed;
   const p = phaseAt(elapsed - session.base, opts());
   $('time').textContent = clock(elapsed);
-  $('cycles').textContent = String(p.cycle);
+  $('swap-in').textContent = clock(SWAP_MS - elapsed % SWAP_MS);
   const ring = $('ring');
   if (p.phase === 'compress') {
     if (p.beat !== session.lastBeat) {
@@ -269,8 +297,7 @@ function tick() {
 
 $('aed-arrived').onclick = () => { record('aed'); toast(t('aed.arrived')); };
 $('aed-analyze').onclick = () => {
-  timer.pause();
-  cancelBeeps();
+  halt();
   session.analyzing = true;
   record('analyze');
   say('say.analyze');
@@ -287,7 +314,21 @@ const afterAnalysis = type => () => {
 };
 $('aed-shock').onclick = afterAnalysis('shock');
 $('aed-noshock').onclick = afterAnalysis('noshock');
-$('choke-cpr').onclick = () => { location.hash = '#cpr'; if (!session.on) begin(); };
+
+// "Start CPR for..." buttons on the quick check and choking screens, so that a rescue never
+// starts with the patient group that happened to be used last.
+for (const box of document.querySelectorAll('[data-start-for]')) {
+  box.innerHTML = Object.keys(patients).map(p => `<button class="btn danger" type="button" data-start="${p}" data-i18n="patient.${p}"></button>`).join('');
+  for (const btn of box.children) btn.onclick = () => startFor(btn.dataset.start);
+}
+function startFor(patient) {
+  const fresh = !session.on && !restorable();
+  if (!session.on && !fresh) continueSession();
+  if (settings.patient !== patient) choosePatient(patient);
+  if (fresh) startSession();
+  else if (!timer.running) resumeSession();
+  location.hash = '#cpr';
+}
 
 // ---------- quick check ----------
 
@@ -302,15 +343,14 @@ $('triage-yes').onclick = answer(true);
 $('triage-no').onclick = answer(false);
 $('triage-restart').onclick = () => { resetTriage(); renderTriage(); };
 $('triage-go').onclick = () => {
-  const view = results[triage.result];
-  location.hash = '#' + view;
-  if (view === 'cpr' && !session.on) begin();
+  location.hash = '#' + results[triage.result];
 };
 
 function renderTriage() {
   $('triage-text').innerHTML = triage.result ? t('triage.r.' + triage.result) : t('triage.q.' + triage.at);
   $('triage-answers').hidden = Boolean(triage.result);
-  $('triage-go').hidden = !triage.result || !results[triage.result];
+  $('triage-go').hidden = !results[triage.result] || triage.result === 'cpr';
+  $('triage-who').hidden = triage.result !== 'cpr';
   $('triage').classList.toggle('done', Boolean(triage.result));
 }
 
@@ -350,16 +390,17 @@ function renderPractice() {
 
 // ---------- choices and settings ----------
 
-for (const btn of document.querySelectorAll('[data-patient]')) {
-  btn.onclick = () => {
-    // Each group starts from its recommended method (breaths matter more for children).
-    settings.patient = btn.dataset.patient;
-    settings.ratio = pickRatio(settings.patient);
-    saveSettings();
-    if (session.on) { rebase(); recordMode(); }
-    render();
-  };
+// Each group starts from its recommended method (breaths matter more for children).
+function choosePatient(patient) {
+  settings.patient = patient;
+  settings.ratio = pickRatio(patient);
+  saveSettings();
+  if (session.on) { rebase(); recordMode(); }
+  render();
 }
+for (const btn of document.querySelectorAll('[data-patient]')) btn.onclick = () => choosePatient(btn.dataset.patient);
+
+$('mode').onclick = () => { choosing = !choosing; render(); };
 
 const recordMode = () => record('mode', { patient: settings.patient, ratio: settings.ratio });
 
@@ -395,7 +436,12 @@ $('lang').onclick = () => {
 // ---------- log ----------
 
 const logText = () => summary(log.events, { t, activeMs: session.on ? timer.elapsed : activeMs, clock });
-function renderLog() { $('log-text').textContent = logText(); }
+const previousText = () => previous.map(p => summary(p.events, { t, activeMs: p.activeMs, clock })).join('\n\n');
+function renderLog() {
+  $('log-text').textContent = logText();
+  $('log-prev').hidden = !previous.length;
+  $('log-prev-text').textContent = previousText();
+}
 
 function toast(text) {
   const el = document.createElement('div');
@@ -407,16 +453,18 @@ function toast(text) {
 }
 
 $('log-share').onclick = async () => {
-  const text = logText();
+  const text = [logText(), previousText()].filter(Boolean).join('\n\n');
   try {
     if (navigator.share) await navigator.share({ title: t('log.title'), text });
     else { await navigator.clipboard.writeText(text); toast(t('log.copied')); }
   } catch { /* share sheet cancelled or clipboard blocked */ }
 };
 $('log-clear').onclick = () => {
-  if (session.on) return;
+  if (session.on || !log.events.length || !confirm(t('log.clearConfirm'))) return;
   log.clear();
   activeMs = 0;
+  previous = [];
+  store.set('cpr.previous', previous);
   store.set('cpr.log', []);
   store.set('cpr.activeMs', 0);
   renderLog();
@@ -464,7 +512,7 @@ function renderMini(p) {
   if (!show) return;
   const status = session.analyzing ? t('aed.analyzing') : !timer.running ? t('cpr.paused')
     : p?.phase === 'breathe' ? t('cpr.breathe') : `${t('nav.cpr')} ${p?.count ?? ''}`;
-  $('mini-btn').textContent = `${status} - ${clock(timer.elapsed)}`;
+  $('mini-btn').textContent = `${status} - ${timer.running ? clock(timer.elapsed) : `${session.pausedFor} s`}`;
 }
 
 // Built once with i18n slots, so re-rendering text keeps open sections open.
@@ -494,6 +542,11 @@ function render() {
   }
   for (const btn of document.querySelectorAll('[data-patient]')) btn.setAttribute('aria-pressed', String(btn.dataset.patient === settings.patient));
   renderRatios();
+  // During a rescue the choices fold into one line, so the count and Stop stay on top.
+  $('mode').hidden = !session.on;
+  $('mode').setAttribute('aria-expanded', String(choosing));
+  $('mode-text').textContent = `${t('patient.' + settings.patient)} - ${t('ratio.' + settings.ratio)}`;
+  $('choices').hidden = session.on && !choosing;
 
   $('rate').value = settings.rate;
   $('rate-now').textContent = String(settings.rate);
@@ -509,12 +562,15 @@ function render() {
   ring.classList.toggle('analyze', session.analyzing);
   if (!running) ring.classList.remove('breathe');
   if (!session.on) { $('count').textContent = '0'; $('cue').textContent = t('cpr.ready'); }
-  else if (session.analyzing) $('cue').textContent = t('aed.analyzing');
-  else if (!running) $('cue').textContent = t('cpr.stopped');
+  else if (!running) {
+    $('count').textContent = String(session.pausedFor);
+    $('cue').textContent = t(session.analyzing ? 'aed.analyzing' : 'cpr.stopped');
+  }
 
   $('aed-hint').hidden = session.on;
   $('aed-analyzing').hidden = !session.analyzing;
-  for (const id of ['aed-arrived', 'aed-analyze']) $(id).disabled = !session.on || session.analyzing;
+  $('aed-actions').hidden = !session.on;
+  for (const id of ['aed-arrived', 'aed-analyze']) $(id).disabled = session.analyzing;
   for (const id of ['aed-shock', 'aed-noshock']) $(id).disabled = !session.analyzing;
   $('log-clear').disabled = session.on;
   renderVoiceNote();

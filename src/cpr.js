@@ -1,5 +1,5 @@
 // Pure CPR timing logic (no DOM), tested with node --test.
-// Guidance: AHA 2020 / ERC 2021. 100-120 compressions per minute; 30:2 (or 15:2 for two
+// Guidance: AHA and ERC, 2025 editions (docs/MEDICAL.md). 100-120 compressions per minute; 30:2 (or 15:2 for two
 // rescuers on a child or infant); continuous hands-only compressions for untrained rescuers;
 // swap the compressor about every 2 minutes; pauses under 10 seconds.
 
@@ -37,6 +37,12 @@ export function phaseAt(ms, { ratio = 0, rate = DEFAULT_RATE } = {}) {
   return { phase: 'breathe', count: ratio, beat: -1 - cycle, cycle: cycle + 1, swaps,
     breathLeft: Math.ceil((cycleMs - inCycle) / 1000) };
 }
+
+/**
+ * How many times a pause of `s` seconds should have been called out: every 10 s, the guideline
+ * limit for a pause, or every 20 s while an AED analyses, which takes longer. Three at most.
+ */
+export const pauseReminders = (s, analyzing) => Math.min(3, Math.floor(s / (analyzing ? 20 : 10)));
 
 /** mm:ss (or h:mm:ss past an hour). */
 export function clock(ms) {
